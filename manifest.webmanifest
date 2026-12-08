@@ -1,6 +1,6 @@
 {
-  "name": "헬스퀘스트",
-  "short_name": "헬스퀘스트",
+  "name": "운동퀘스트",
+  "short_name": "운동퀘스트",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

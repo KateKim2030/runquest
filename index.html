@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ECEEF2">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="헬스퀘스트">
-<title>헬스퀘스트 · 운동 퀘스트</title>
+<meta name="apple-mobile-web-app-title" content="운동퀘스트">
+<title>운동퀘스트 · 헬스·걷기·달리기·스트레칭</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -535,20 +535,33 @@ ol.how li::before { content: counter(h); position: absolute; left: 0; top: 1px; 
 .gh-list li:last-child { border-bottom: 0; }
 .gh-n { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--quest); color: var(--run); display: grid; place-items: center; font: 700 16px var(--num); }
 .gh-tip { font-size: 14px; color: var(--soft); background: var(--card); border-radius: 12px; padding: 10px 12px; margin-top: 6px; line-height: 1.45; }
+/* ===== reads as a workout app at a glance ===== */
+.logo { display: flex; align-items: center; gap: 9px; }
+.logo-mark { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--ink); color: var(--lime); display: grid; place-items: center; }
+.logo-mark svg { width: 30px; height: 30px; }
+.modes { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mode { flex-direction: column; gap: 6px; padding: 12px 4px 10px; }
+.mode .mi { width: 52px; height: 52px; border-radius: 16px; background: var(--walk); color: var(--run); display: grid; place-items: center; }
+.mode .mi svg { width: 34px; height: 34px; }
+.mode[aria-pressed="true"] .mi { background: #ffffff26; color: #fff; }
+.mode b { font-size: 15px; }
+.ring .num small { display: block; font-size: 11px; color: var(--soft); font-family: var(--fun); letter-spacing: 0; margin-bottom: 1px; }
+nav .ic { fill: none; }
+nav .ic rect { fill: currentColor; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="top">
-      <div class="logo">헬스<b>퀘스트</b><small>GYM QUEST</small></div>
+      <div class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="10.6" width="11" height="2.8" rx="1.2" fill="currentColor"/><rect x="4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="16.4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="1.3" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/></svg></span><span>운동<b>퀘스트</b><small>WORKOUT QUEST</small></span></div>
       <div class="lv"><div><div class="xpbar"><i id="xpfill"></i></div><div class="xptxt" id="xptxt"></div></div><div class="lvbadge" id="lvbadge"></div></div>
     </div>
   </header>
   <main id="view"></main>
 </div>
 <nav>
-  <button data-tab="today" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>홈</button>
+  <button data-tab="today" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="10.6" width="11" height="2.8" rx="1.2" fill="currentColor"/><rect x="4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="16.4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="1.3" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/></svg>운동</button>
   <button data-tab="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9M3 20.5h18"/></svg>기록</button>
 </nav>
 
@@ -606,15 +619,17 @@ function ringSvg(min, got, of) {
       (p > 0 ? '<circle cx="58" cy="58" r="' + r + '" fill="none" style="stroke:' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (c * Math.min(1, p)).toFixed(1) + " " + c.toFixed(1) + '"/>' : ""); };
   return '<svg viewBox="0 0 116 116">' + arc(52, 10, min / RQ.GOAL_MIN, min >= RQ.GOAL_MIN ? "var(--gold)" : "var(--ink)") + arc(39, 8, got / of, got >= of ? "var(--gold)" : "var(--hi)") + "</svg>";
 }
+// Bold pictograms so the home screen reads as a workout app at a glance
+const PIC = { db: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="10.6" width="11" height="2.8" rx="1.2" fill="currentColor"/><rect x="4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="16.4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="1.3" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/></svg>', run: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4.2" r="2.4" fill="currentColor"/><path d="M13.6 8.6 10.8 14M7.4 11.4l3.4-2.6 3.6.6 2.4 3M10.8 14l3.4 2.4-1.4 4.8M10.8 14l-2.6 3.4-4 .4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', str: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="5" r="2.4" fill="currentColor"/><path d="M9.6 9.2 11.6 15M9.6 9.2l4.6-4.4 3-2.4M11.6 15l-3.4 6M11.6 15l5.6 5.6M10.4 11.6l-3.6 2.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 function viewToday() {
   const t = today(), min = RQ.minutesOn(S, t), wk = RQ.week(S, t), streak = RQ.streakWeeks(S, t);
   const names = ["월", "화", "수", "목", "금", "토", "일"], mode = ["cardio", "strength", "stretch"].includes(S.mode) ? S.mode : "strength";
   let h = '<div class="modes" role="group" aria-label="운동 종류">' +
-    [["strength", "근력", RQART.gym("shoulderpress", 1)], ["cardio", "걷기·달리기", RQART.svg("run")], ["stretch", "스트레칭", RQART.st("chest", 0)]].map((m) =>
+    [["strength", "근력 · 헬스", PIC.db], ["cardio", "걷기 · 달리기", PIC.run], ["stretch", "스트레칭", PIC.str]].map((m) =>
       '<button class="mode" data-mode="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '"><span class="mi">' + m[2] + "</span><b>" + m[1] + "</b></button>").join("") + "</div>";
   const sq = RQ.strengthToday(S, t), got = sq.clear ? sq.of : sq.got, both = min >= RQ.GOAL_MIN && sq.clear;
-  h += '<div class="card"><div class="ringrow"><div class="ring">' + ringSvg(min, got, sq.of) + '<div class="num"><b>' + min + '</b><span>분</span></div></div><div>' +
-    '<div class="eyebrow">TODAY</div>' + (both ? '<div style="font-size:19px;margin-top:2px">오늘 목표 모두 달성! 🎉</div>' :
+  h += '<div class="card"><div class="ringrow"><div class="ring">' + ringSvg(min, got, sq.of) + '<div class="num"><small>오늘 운동</small><b>' + min + '</b><span>분</span></div></div><div>' +
+    '<div class="eyebrow">TODAY WORKOUT</div>' + (both ? '<div style="font-size:19px;margin-top:2px">오늘 목표 모두 달성! 🎉</div>' :
       '<div class="goal2"><i style="background:var(--ink)"></i>움직임 <b>' + min + "</b>/" + RQ.GOAL_MIN + "분" + (min >= RQ.GOAL_MIN ? " ✓" : "") + "</div>" +
       '<div class="goal2"><i style="background:var(--hi)"></i>' + (sq.kind === "gym" ? "헬스 루틴" : "근력 퀘스트") + " <b>" + got + "</b>/" + sq.of + (sq.clear ? " ✓" : "") + "</div>") +
     '<div class="weekdots">' + wk.days.map((d, i) => '<i class="' + (d.active ? "on " : "") + (RQ.questCleared(S, d.day) || RQ.gymCleared(S, d.day) ? "str " : "") + (d.day === t ? "today" : "") + '">' + names[i] + "</i>").join("") + "</div>" +
@@ -1123,7 +1138,7 @@ function go(t) {
 function dialog(html) { $("dialogbox").innerHTML = html; $("dialog").classList.add("show"); armBack(); }
 const closeAll = () => ["sheet", "dialog"].forEach((id) => $(id).classList.remove("show"));
 function intro() {
-  dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">헬스퀘스트에 어서 오세요</h2>' +
+  dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">운동퀘스트에 어서 오세요</h2>' +
     "<p>헬스장 기구, 맨몸 근력, 걷기·달리기, 스트레칭을 <b style=\"color:var(--ink)\">퀘스트처럼 하나씩 깨는</b> 운동 앱이에요. 기구 무게와 횟수를 적으면 다음에 올릴 무게를 알려줘요.</p>" +
     '<p class="warn">⚠️ 무릎·허리·심장에 문제가 있으면 의사와 먼저 상담하세요. 처음 쓰는 기구는 가벼운 무게로 자세부터 익히고, 아프거나 어지러우면 바로 멈추세요.</p>' +
     '<button class="btn" id="startBtn">시작하기</button>');
@@ -1327,7 +1342,7 @@ document.addEventListener("click", (e) => {
     case "testSnd": audioInit(); beep(988, .25); buzz(BUZZ.run); { const v = S.voice; S.voice = true; say("쉬는 시간 끝. 다음 세트 준비!"); S.voice = v; } return;
     case "exportBtn": {
       const day = today(), blob = new Blob([RQ.exportData(S, new Date().toISOString())], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "healthquest-backup-" + day + ".json";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "workoutquest-backup-" + day + ".json";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       S.lastBackup = day; persist();
       return dialog("<h2>백업 파일을 저장했어요</h2><p>다운로드 폴더의 <b style=\"color:var(--ink)\">" + a.download + '</b> 파일이에요. 새 폰에서는 기록 탭 → 백업 불러오기에서 이 파일을 고르면 돼요.</p><button class="btn" data-close>확인</button>');

@@ -1,4 +1,4 @@
-// 헬스퀘스트 (formerly 런퀘스트) — pure game logic (no DOM). Loaded by index.html and by test.js under node.
+// 운동퀘스트 (formerly 헬스퀘스트, 런퀘스트) — pure game logic (no DOM). Loaded by index.html and by test.js under node.
 (function (root) {
   "use strict";
   const KEY = "runquest-v1";
@@ -463,7 +463,7 @@
     try { o = JSON.parse(text); } catch (e) { throw new Error("파일을 읽을 수 없어요."); }
     const st = o && o.app === "runquest" ? o.state : o;
     if (!st || st.v !== 1 || !Array.isArray(st.log) || typeof st.cleared !== "number" || typeof st.xp !== "number")
-      throw new Error("헬스퀘스트 백업 파일이 아니에요.");
+      throw new Error("운동퀘스트 백업 파일이 아니에요.");
     return migrate({ ...fresh(), runTop: null, ...st });
   }
 

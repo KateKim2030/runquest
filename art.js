@@ -1,4 +1,4 @@
-// 헬스퀘스트 illustrations — one recurring runner (headband + bun), flat fills with royal-blue outlines.
+// 운동퀘스트 illustrations — one recurring runner (headband + bun), flat fills with royal-blue outlines.
 // Every limb is drawn twice: a wide ink stroke, then a narrower colour stroke, which gives the outlined-tube look.
 (function (root) {
   "use strict";

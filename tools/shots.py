@@ -52,7 +52,7 @@ STATES = {
     "18_log": (st(xp=900, log=hist + today_g + [{"day": T, "kind": "run", "plan": "run:1", "sec": 1440, "done": True, "xp": 240, "rating": "ok"}], gClears={Y: True}), 'go("log")'),
     "19_log_badges": (st(xp=900, log=hist + today_g), 'go("log");scrollTo(0,560)'),
 }
-if len(sys.argv) > 4: STATES = {k: v for k, v in STATES.items() if sys.argv[4] in k}
+if len(sys.argv) > 4: STATES = {k: v for k, v in STATES.items() if any(f in k for f in sys.argv[4].split("|"))}
 for name, (state, act) in STATES.items():
     # The app's state comes from the page itself (not shared localStorage), so iframes can't race each other.
     init = "RQ.fresh()" if state is None else "Object.assign(RQ.fresh()," + json.dumps(state) + ")"
