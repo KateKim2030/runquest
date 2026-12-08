@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F1E4D1">
+<meta name="theme-color" content="#EEF0F4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="헬스퀘스트">
 <title>헬스퀘스트 · 운동 퀘스트</title>
@@ -11,19 +11,20 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Russo+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <style>
-/* One look: a calm sports poster. Bone paper, royal-blue ink, powder-blue sky; flat outlined illustrations of one recurring runner. */
+/* Sporty poster: light grey paper, electric-blue panels, lime only as an accent, big thin numbers, starburst badges. */
 :root {
-  --bg: #F1E4D1; --bg2: #fbf6ee; --card: #e8dac4; --line: #dccab0; --ink: #162660; --soft: #4b5785; --dim: #8a91ab;
-  --run: #162660; --run-d: #0a1338; --walk: #D0E6FD; --walk-d: #98bde6; --fast: #f3c766; --fast-d: #c99c3c;
-  --warm: #e8d6bb; --warm-d: #cdb48f; --gold: #f3c766; --gold-d: #c99c3c; --pink: #ef8a62; --hi: #c75a33;
-  --edge: #d3bf9f; --nav: #fbf6eef2; --quest: #e4eefb; --paused: #4b5785; --sel: #D0E6FD;
-  --on-run: #fbf6ee; --on-walk: #162660; --on-fast: #162660; --on-gold: #162660; --on-warm: #162660;
-  --sky: none;
-  --skin: #f4cfb0; --skin-d: #e2b38f; --shirt: #ef8a62; --shirt-d: #d16f48;
-  --title: "Black Han Sans", "Jua", sans-serif; --fun: "Jua", "Noto Sans KR", "Malgun Gothic", sans-serif; --num: "Russo One", "Jua", sans-serif;
+  --bg: #EEF0F4; --bg2: #ffffff; --card: #E3E6EE; --line: #D8DCE6; --ink: #161B3D; --soft: #565C7A; --dim: #9499AF;
+  --run: #2F45D8; --run-d: #1B2B9A; --walk: #DCE3FF; --walk-d: #A9B7F5; --fast: #D8F05A; --fast-d: #A3BC2E;
+  --warm: #E3E6EE; --warm-d: #C5CAD8; --gold: #D8F05A; --gold-d: #A3BC2E; --pink: #ff8c6b; --hi: #2F45D8;
+  --edge: #C9CEDB; --nav: #fffffff2; --quest: #E8ECFF; --paused: #565C7A; --sel: #E8ECFF;
+  --on-run: #ffffff; --on-walk: #161B3D; --on-fast: #161B3D; --on-gold: #161B3D; --on-warm: #161B3D;
+  --sky: none; --lime: #D8F05A;
+  --skin: #f4cfb0; --skin-d: #e2b38f; --shirt: #D8F05A; --shirt-d: #A3BC2E;
+  --title: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif; --fun: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif; --num: "Space Grotesk", "Pretendard Variable", sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--fun); }
@@ -357,6 +358,124 @@ nav button.on .ic { opacity: 1; }
 .pr { display: flex; align-items: center; gap: 8px; justify-content: center; background: var(--ink); color: var(--bg2); border-radius: 16px; padding: 10px 14px; margin: 8px auto 0; font-size: 16px; max-width: 320px; animation: pop .6s cubic-bezier(.3, 1.6, .5, 1); }
 .bests { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 15px; margin-top: 8px; }
 .bests b { font-family: var(--num); font-weight: 400; }
+/* ===== design v2 (blue + lime) ===== */
+body { font-weight: 500; letter-spacing: -.2px; }
+h2, .logo, .btn:not(.ghost), .mode b, .rs-kind, .clear-title, .sk-cue, .st-name, .part, .world-ban b, .smodes button[aria-pressed="true"] { font-weight: 800; letter-spacing: -.6px; }
+h2 { font-size: 26px; }
+.logo { font-size: 25px; }
+.logo b { color: var(--run); font-weight: 800; }
+.logo small { font-family: var(--num); font-weight: 600; letter-spacing: 2.5px; }
+.eyebrow { font-weight: 600; letter-spacing: 2px; color: var(--run); }
+.card { border: 0; border-radius: 28px; box-shadow: 0 1px 0 var(--line); }
+.tile, .sn, .gy-step { border: 0; box-shadow: 0 1px 0 var(--line); }
+.btn { border-radius: 999px; box-shadow: none; font-size: 20px; }
+.btn:active { transform: scale(.97); box-shadow: none; }
+.btn.green { background: var(--lime); color: var(--ink); box-shadow: none; }
+.btn.ghost { background: var(--card); box-shadow: none; }
+.btn.green:active, .btn.ghost:active { box-shadow: none; }
+.chip { background: var(--walk); }
+.chip b { color: var(--run); font-weight: 600; }
+/* starburst: level, ticks, medals, records */
+.lvbadge, .qrow .ok, .medal.on, .pr::before { clip-path: polygon(50% 0%, 61% 13%, 77% 7%, 79% 23%, 95% 25%, 89% 40%, 100% 50%, 89% 60%, 95% 75%, 79% 77%, 77% 93%, 61% 87%, 50% 100%, 39% 87%, 23% 93%, 21% 77%, 5% 75%, 11% 60%, 0% 50%, 11% 40%, 5% 25%, 21% 23%, 23% 7%, 39% 13%); }
+.lvbadge { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border-radius: 0; box-shadow: none; font-weight: 600; font-size: 12px; background: var(--lime); }
+.xpbar { background: var(--card); }
+.xpbar i { background: var(--run); }
+.qrow .ok { width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: var(--lime); }
+.medal.on { border-radius: 0; box-shadow: none; background: var(--lime); }
+.pr { background: var(--run); }
+.pr::before { content: ""; width: 18px; height: 18px; background: var(--lime); flex: none; }
+.badge-new { border-color: var(--lime); border-width: 3px; }
+/* home: category pills on a blue bar, today panel in blue */
+.modes { background: var(--run); border-radius: 26px; padding: 6px; }
+.mode { color: #ffffffcc; border-radius: 20px; }
+.mode .mi { background: #ffffff; }
+.mode[aria-pressed="true"] { background: var(--lime); color: var(--ink); box-shadow: none; }
+.ringrow .eyebrow { color: var(--run); }
+.ring .num b { font-weight: 500; font-size: 30px; letter-spacing: -1px; }
+.goal2 b { font-weight: 600; }
+.weekdots i { border-radius: 999px; }
+.weekdots i.on { background: var(--run); color: #fff; }
+.weekdots i.today { outline-color: var(--lime); outline-width: 3px; }
+.weekdots i.str::after { background: var(--lime); border-color: var(--ink); }
+.streak b { color: var(--run); font-weight: 700; }
+.smodes { background: #ffffff; border-radius: 999px; box-shadow: 0 1px 0 var(--line); }
+.smodes button { border-radius: 999px; }
+.smodes button[aria-pressed="true"] { background: var(--run); color: #fff; box-shadow: none; }
+/* quest / routine cards: blue header strip */
+.qcard { padding-top: 0; overflow: hidden; }
+.qcard .qhead { background: var(--run); color: #fff; margin: 0 -18px; padding: 16px 18px 14px; }
+.qcard .qhead .eyebrow { color: var(--lime); }
+.qcard.clear { border: 0; }
+.qcard.clear .qhead { background: var(--ink); }
+.qpips i { background: #ffffff40; }
+.qpips i.on { background: var(--lime); box-shadow: none; }
+.qrow:first-of-type { margin-top: 4px; border-top: 0; }
+.qrow .mi { background: var(--walk); }
+.qrow .go { background: var(--lime); color: var(--ink); border-radius: 999px; box-shadow: none; font-weight: 700; padding: 10px 16px 9px; }
+.qnote { background: var(--quest); border-radius: 14px; padding: 9px 12px; margin-top: 10px; }
+.quest { border: 0; background: var(--bg2); }
+.quest .scene { background: radial-gradient(26px 13px at 18% 30%, #fff 60%, transparent 62%), radial-gradient(36px 15px at 80% 22%, #fff 60%, transparent 62%), var(--run); border-bottom: 0; }
+.quest .eyebrow { color: var(--run); }
+.scene.night { background: radial-gradient(2px 2px at 20% 30%, #fff 60%, transparent 62%), radial-gradient(2px 2px at 70% 18%, #fff 60%, transparent 62%), var(--ink); }
+/* exercise tiles */
+.sn { border-radius: 24px; }
+.sn .pic { background: var(--walk); border-radius: 18px; }
+.sn b { font-weight: 700; }
+.sn .cnt { background: var(--run); }
+.sn .tag { background: var(--ink); color: var(--lime); }
+.part { font-size: 21px; display: flex; align-items: center; gap: 8px; }
+.part::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--run); box-shadow: 0 0 0 4px var(--walk); }
+/* running ladder = a board-game path */
+.ladder { position: relative; gap: 8px; }
+.ladder::before { content: ""; position: absolute; left: 12px; right: 12px; top: 50%; border-top: 3px dashed var(--edge); z-index: 0; }
+.ladder button { position: relative; z-index: 1; height: 34px; border-radius: 999px; background: var(--card); font-weight: 600; }
+.ladder button.done { background: var(--lime); box-shadow: none; }
+.ladder button.now { background: var(--run); color: #fff; box-shadow: 0 0 0 4px var(--walk); }
+.walks button { background: var(--walk); box-shadow: none; border-radius: 22px; }
+.walks b { font-weight: 500; font-size: 32px; color: var(--run); }
+/* records: big thin numbers */
+.tile { border-radius: 24px; }
+.tile:nth-child(1) { background: var(--run); color: #fff; }
+.tile:nth-child(1) span, .tile:nth-child(1) b small { color: #ffffffcc; }
+.tile:nth-child(2) { background: var(--lime); }
+.tile:nth-child(2) span, .tile:nth-child(2) b small { color: var(--ink); }
+.tile b { font-weight: 400; font-size: 36px; letter-spacing: -1.5px; }
+.bars .col i { background: var(--run); border-radius: 999px 999px 6px 6px; }
+.bars .goal { border-top-color: var(--run); opacity: .35; }
+.bbar i { background: var(--run); }
+.toggle.on { background: var(--run); }
+/* nav */
+nav { border-top: 0; box-shadow: 0 -1px 0 var(--line); }
+nav button.on { background: var(--ink); color: #fff; border-radius: 999px; }
+/* set / timer screens */
+.sk-pic, .gy-pic { background: var(--walk); }
+.sk-num, .rs-clock { font-weight: 500; letter-spacing: -3px; }
+.sk-cue { color: var(--run); }
+.sk-bar i { background: var(--run); }
+.gy-rest { background: var(--run); border-radius: 30px; }
+.gy-rest b { font-weight: 500; letter-spacing: -3px; }
+.gy-rest .sk-bar i { background: var(--lime); }
+.gy-info b { color: var(--run); font-weight: 700; }
+.gy-sets span.on { background: var(--lime); }
+.gy-step { border-radius: 24px; }
+.gy-step b { font-weight: 500; font-size: 30px; letter-spacing: -1px; }
+.gy-step button { background: var(--walk); box-shadow: none; color: var(--run); font-weight: 600; }
+.stepper button { background: var(--walk); box-shadow: none; color: var(--run); }
+.speeds { background: var(--card); border-radius: 999px; }
+.speeds button { border-radius: 999px; }
+.speeds button[aria-pressed="true"], .mode[aria-pressed="true"] small { color: var(--ink); }
+.speeds button[aria-pressed="true"] { background: var(--run); color: #fff; }
+.rate button { border-radius: 20px; background: var(--card); }
+.rate button.sel { border-color: var(--run); background: var(--quest); }
+.clear-title { color: var(--run); text-shadow: none; }
+.rs-btns .btn { border-radius: 999px; }
+#run.k-run .rs-next { background: #ffffff26; }
+.rs-next { border-radius: 999px; }
+.rt-done { background: var(--lime); }
+.rt-pics .mi { background: var(--walk); border-radius: 18px; }
+.st-dots i.on { background: var(--run); } .st-dots i.cur { background: var(--lime); outline: 2px solid var(--ink); }
+.warn { background: var(--quest); border-color: var(--walk-d); }
+.sheet, .modal .box { border: 0; }
 </style>
 </head>
 <body>
@@ -993,7 +1112,7 @@ function tick() {
   const artKey = R.pausedAt ? "tired" : { run: "run", walk: "walk", fast: "fast", warm: "stretch", cool: "walk" }[k];
   if ($("r-art").dataset.k !== artKey) {
     $("r-art").dataset.k = artKey;
-    $("r-art").innerHTML = RQART.svg(artKey, { disc: k === "run" && !R.pausedAt ? "#F1E4D1" : "#fbf6ee" });
+    $("r-art").innerHTML = RQART.svg(artKey, { disc: k === "run" && !R.pausedAt ? "#DCE3FF" : "#ffffff" });
     $("r-art").style.setProperty("--bob", artKey === "run" ? ".42s" : artKey === "tired" ? "2.4s" : ".9s");
   }
   const kind = R.pausedAt ? "잠깐 멈춤" : RQ.NAMES[k];

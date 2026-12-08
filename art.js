@@ -2,8 +2,8 @@
 // Every limb is drawn twice: a wide ink stroke, then a narrower colour stroke, which gives the outlined-tube look.
 (function (root) {
   "use strict";
-  const K = { ink: "#162660", skin: "#f4cfb0", skinD: "#e2b38f", shirt: "#ef8a62", shirtD: "#d16f48", shorts: "#162660",
-    shoe: "#fbf6ee", band: "#f3c766", sky: "#D0E6FD", bone: "#F1E4D1", paper: "#fbf6ee", blush: "#ef8a62", gold: "#f3c766" };
+  const K = { ink: "#161B3D", skin: "#f4cfb0", skinD: "#e2b38f", shirt: "#D8F05A", shirtD: "#A3BC2E", shorts: "#2F45D8",
+    shoe: "#ffffff", band: "#2F45D8", sky: "#DCE3FF", bone: "#EEF0F4", paper: "#ffffff", blush: "#ff8c6b", gold: "#D8F05A" };
   let uid = 0;
   const pt = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -16,7 +16,7 @@
     const sk = back ? K.skinD : K.skin;
     const shoeX = foot[0] + 5;
     return tube([hip, knee, foot], sk, 11) + tube([hip, lerp(hip, knee, 0.5)], K.shorts, 15) +
-      '<ellipse cx="' + shoeX + '" cy="' + (foot[1] + 2) + '" rx="10" ry="6" fill="' + (back ? "#e4ddd0" : K.shoe) + '" stroke="' + K.ink + '" stroke-width="3"/>';
+      '<ellipse cx="' + shoeX + '" cy="' + (foot[1] + 2) + '" rx="10" ry="6" fill="' + (back ? "#D8DCE6" : K.shoe) + '" stroke="' + K.ink + '" stroke-width="3"/>';
   }
   const arm = (sh, el, ha, back) => tube([sh, el, ha], back ? K.skinD : K.skin, 9);
   function torso(neck, hip, mid) {
@@ -75,9 +75,9 @@
       '<path d="M60 132 q-14 4 -18 16" fill="none" stroke="' + K.ink + '" stroke-width="3"/>' +
       '<rect x="22" y="146" width="34" height="22" rx="9" fill="' + K.paper + '" stroke="' + K.ink + '" stroke-width="3"/>' + // pillow
       head([46, 136], "sleep", 1) +
-      '<text x="78" y="108" font-family="Jua, sans-serif" font-size="22" fill="' + K.paper + '">z</text>' +
-      '<text x="92" y="88" font-family="Jua, sans-serif" font-size="28" fill="' + K.paper + '">z</text>' +
-      '<text x="112" y="62" font-family="Jua, sans-serif" font-size="34" fill="' + K.paper + '">Z</text>' +
+      '<text x="78" y="108" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="22" fill="' + K.paper + '">z</text>' +
+      '<text x="92" y="88" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="28" fill="' + K.paper + '">z</text>' +
+      '<text x="112" y="62" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="34" fill="' + K.paper + '">Z</text>' +
       '<path d="M156 30 a18 18 0 1 0 14 30 a14 14 0 1 1 -14 -30z" fill="' + K.gold + '" stroke="' + K.ink + '" stroke-width="3"/>';
   }
 
@@ -86,17 +86,17 @@
     walk: () => shadow(100, 36) + figure(POSES.walk, "smile"),
     fast: () => shadow(100, 40) + lines(64, 80) + figure(POSES.fast, "smile"),
     stretch: () => shadow(100, 34) + figure(POSES.stretch, "smile") + '<path d="M150 70 q10 10 0 22" fill="none" stroke="' + K.ink + '" stroke-width="3" stroke-linecap="round" opacity=".5"/>',
-    cheer: () => shadow(100, 26) + figure(POSES.cheer, "open") + star(44, 40, 13) + star(160, 52, 10, K.shirt) + star(150, 16, 7, K.sky) + star(52, 92, 7, K.sky),
+    cheer: () => shadow(100, 26) + figure(POSES.cheer, "open") + star(44, 40, 13) + star(160, 52, 10, K.blush) + star(150, 16, 7, K.sky) + star(52, 92, 7, K.sky),
     tired: () => shadow(104, 46) + figure(POSES.tired, "open") + drop(168, 74, 0.9) + drop(178, 96, 0.7) + drop(160, 56, 0.6),
     rest: () => shadow(100, 72) + sleepBag(),
   };
 
   // ---------- 틈새 운동: two frames per exercise (A = start/rest, B = effort) ----------
-  const wallR = '<rect x="164" y="10" width="30" height="176" fill="#e8dac4" stroke="' + K.ink + '" stroke-width="3"/><path d="M164 50h30M164 92h30M164 134h30M179 10v40M179 92v42" stroke="' + K.ink + '" stroke-width="2" opacity=".35"/>';
-  const wallL = '<rect x="6" y="10" width="30" height="176" fill="#e8dac4" stroke="' + K.ink + '" stroke-width="3"/><path d="M6 50h30M6 92h30M6 134h30M21 10v40M21 92v42" stroke="' + K.ink + '" stroke-width="2" opacity=".35"/>';
+  const wallR = '<rect x="164" y="10" width="30" height="176" fill="#E3E6EE" stroke="' + K.ink + '" stroke-width="3"/><path d="M164 50h30M164 92h30M164 134h30M179 10v40M179 92v42" stroke="' + K.ink + '" stroke-width="2" opacity=".35"/>';
+  const wallL = '<rect x="6" y="10" width="30" height="176" fill="#E3E6EE" stroke="' + K.ink + '" stroke-width="3"/><path d="M6 50h30M6 92h30M6 134h30M21 10v40M21 92v42" stroke="' + K.ink + '" stroke-width="2" opacity=".35"/>';
   const mat = '<rect x="14" y="180" width="172" height="8" rx="4" fill="' + K.sky + '" stroke="' + K.ink + '" stroke-width="2.5"/>';
   const chairSvg = (seatX, backX) => '<path d="M' + backX + ' 88 V184 M' + (seatX + 4) + ' 134 V184 M' + (seatX + 40) + ' 134 V184" stroke="' + K.ink + '" stroke-width="5" stroke-linecap="round"/>' +
-    '<rect x="' + seatX + '" y="128" width="44" height="9" rx="4" fill="#e8dac4" stroke="' + K.ink + '" stroke-width="3"/>';
+    '<rect x="' + seatX + '" y="128" width="44" height="9" rx="4" fill="#E3E6EE" stroke="' + K.ink + '" stroke-width="3"/>';
   const chairL = chairSvg(62, 62);    // seat to the right of its back: sit facing right
   const chairR = chairSvg(146, 146);  // stands on the right as a support
   const STAND = { head: [100, 36], neck: [100, 60], hip: [100, 110], ba: [[96, 84], [94, 108]], fa: [[104, 84], [106, 108]], bl: [[98, 146], [94, 178]], fl: [[102, 146], [106, 178]] };
@@ -165,8 +165,8 @@
   const PADC = K.gold;
   const box = (x, y, w, h, fill, rx) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx == null ? 4 : rx) + '" fill="' + fill + '" stroke="' + K.ink + '" stroke-width="3"/>';
   const bar = (pts, w) => '<path d="M' + pts.map(pt).join(" L") + '" fill="none" stroke="' + K.ink + '" stroke-width="' + (w || 5) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-  const plate = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + K.ink + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.62).toFixed(1) + '" fill="#4b5785"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.2).toFixed(1) + '" fill="' + K.sky + '"/>';
-  const tower = (x) => box(x, 14, 28, 170, "#e8dac4", 3) + bar([[x + 14, 24], [x + 14, 112]], 3) + [0, 1, 2, 3, 4].map((i) => box(x + 5, 120 + i * 11, 18, 8, K.sky, 2)).join("");
+  const plate = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + K.ink + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.62).toFixed(1) + '" fill="#2F45D8"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.2).toFixed(1) + '" fill="' + K.sky + '"/>';
+  const tower = (x) => box(x, 14, 28, 170, "#E3E6EE", 3) + bar([[x + 14, 24], [x + 14, 112]], 3) + [0, 1, 2, 3, 4].map((i) => box(x + 5, 120 + i * 11, 18, 8, K.sky, 2)).join("");
   function seat(x, y, w, back) {
     const c = x + w / 2;
     return bar([[c, y + 8], [c, 182]], 6) + bar([[c - 24, 183], [c + 24, 183]], 6) + (back ? box(back[0], back[1], 11, back[2] - back[1], PADC, 5) : "") + box(x, y, w, 10, PADC, 5);
