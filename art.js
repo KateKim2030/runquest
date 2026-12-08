@@ -2,8 +2,8 @@
 // Every limb is drawn twice: a wide ink stroke, then a narrower colour stroke, which gives the outlined-tube look.
 (function (root) {
   "use strict";
-  const K = { ink: "#161B3D", skin: "#f4cfb0", skinD: "#e2b38f", shirt: "#D8F05A", shirtD: "#A3BC2E", shorts: "#2F45D8",
-    shoe: "#ffffff", band: "#2F45D8", sky: "#DCE3FF", bone: "#EEF0F4", paper: "#ffffff", blush: "#ff8c6b", gold: "#D8F05A" };
+  const K = { ink: "#1E2342", skin: "#f4cfb0", skinD: "#e2b38f", shirt: "#CEE085", shirtD: "#A7B862", shorts: "#4558BA",
+    shoe: "#ffffff", band: "#4558BA", sky: "#E3E7F7", bone: "#ECEEF2", paper: "#F9FAFC", blush: "#ff8c6b", gold: "#CEE085" };
   let uid = 0;
   const pt = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -165,7 +165,7 @@
   const PADC = K.gold;
   const box = (x, y, w, h, fill, rx) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx == null ? 4 : rx) + '" fill="' + fill + '" stroke="' + K.ink + '" stroke-width="3"/>';
   const bar = (pts, w) => '<path d="M' + pts.map(pt).join(" L") + '" fill="none" stroke="' + K.ink + '" stroke-width="' + (w || 5) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-  const plate = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + K.ink + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.62).toFixed(1) + '" fill="#2F45D8"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.2).toFixed(1) + '" fill="' + K.sky + '"/>';
+  const plate = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + K.ink + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.62).toFixed(1) + '" fill="#4558BA"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.2).toFixed(1) + '" fill="' + K.sky + '"/>';
   const tower = (x) => box(x, 14, 28, 170, "#E3E6EE", 3) + bar([[x + 14, 24], [x + 14, 112]], 3) + [0, 1, 2, 3, 4].map((i) => box(x + 5, 120 + i * 11, 18, 8, K.sky, 2)).join("");
   function seat(x, y, w, back) {
     const c = x + w / 2;

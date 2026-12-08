@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EEF0F4">
+<meta name="theme-color" content="#ECEEF2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="헬스퀘스트">
 <title>헬스퀘스트 · 운동 퀘스트</title>
@@ -17,13 +17,13 @@
 <style>
 /* Sporty poster: light grey paper, electric-blue panels, lime only as an accent, big thin numbers, starburst badges. */
 :root {
-  --bg: #EEF0F4; --bg2: #ffffff; --card: #E3E6EE; --line: #D8DCE6; --ink: #161B3D; --soft: #565C7A; --dim: #9499AF;
-  --run: #2F45D8; --run-d: #1B2B9A; --walk: #DCE3FF; --walk-d: #A9B7F5; --fast: #D8F05A; --fast-d: #A3BC2E;
-  --warm: #E3E6EE; --warm-d: #C5CAD8; --gold: #D8F05A; --gold-d: #A3BC2E; --pink: #ff8c6b; --hi: #2F45D8;
-  --edge: #C9CEDB; --nav: #fffffff2; --quest: #E8ECFF; --paused: #565C7A; --sel: #E8ECFF;
+  --bg: #ECEEF2; --bg2: #F9FAFC; --card: #E3E6EE; --line: #D8DCE6; --ink: #232845; --soft: #565C7A; --dim: #9499AF;
+  --run: #4558BA; --run-d: #2F386A; --walk: #E3E7F7; --walk-d: #A9B7F5; --fast: #CEE085; --fast-d: #A7B862;
+  --warm: #E3E6EE; --warm-d: #C5CAD8; --gold: #CEE085; --gold-d: #A7B862; --pink: #ff8c6b; --hi: #4558BA;
+  --edge: #C9CEDB; --nav: #F9FAFCf2; --quest: #EDEFF8; --paused: #565C7A; --sel: #EDEFF8;
   --on-run: #ffffff; --on-walk: #161B3D; --on-fast: #161B3D; --on-gold: #161B3D; --on-warm: #161B3D;
-  --sky: none; --lime: #D8F05A;
-  --skin: #f4cfb0; --skin-d: #e2b38f; --shirt: #D8F05A; --shirt-d: #A3BC2E;
+  --sky: none; --lime: #CEE085;
+  --skin: #f4cfb0; --skin-d: #e2b38f; --shirt: #CEE085; --shirt-d: #A7B862;
   --title: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif; --fun: "Pretendard Variable", "Pretendard", "Malgun Gothic", sans-serif; --num: "Space Grotesk", "Pretendard Variable", sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -476,6 +476,18 @@ nav button.on { background: var(--ink); color: #fff; border-radius: 999px; }
 .st-dots i.on { background: var(--run); } .st-dots i.cur { background: var(--lime); outline: 2px solid var(--ink); }
 .warn { background: var(--quest); border-color: var(--walk-d); }
 .sheet, .modal .box { border: 0; }
+/* ===== easier on the eyes: big areas calm, saturated colour only in small spots ===== */
+.modes { background: var(--card); }
+.mode { color: var(--soft); }
+.mode .mi { background: var(--bg2); }
+.mode[aria-pressed="true"] { background: var(--run); color: #fff; }
+.quest .scene { background: radial-gradient(26px 13px at 18% 30%, #fff 60%, transparent 62%), radial-gradient(36px 15px at 80% 22%, #fff 60%, transparent 62%), var(--walk); }
+.tile:nth-child(2) { background: var(--walk); }
+#run.k-run { background: var(--run-d); }
+.btn.green { background: var(--walk); color: var(--run); }
+.qrow .go { background: var(--walk); color: var(--run); }
+.sk-done .btn.green, #resDone { background: var(--card); color: var(--ink); }
+nav button.on { background: var(--run); }
 </style>
 </head>
 <body>
@@ -1112,7 +1124,7 @@ function tick() {
   const artKey = R.pausedAt ? "tired" : { run: "run", walk: "walk", fast: "fast", warm: "stretch", cool: "walk" }[k];
   if ($("r-art").dataset.k !== artKey) {
     $("r-art").dataset.k = artKey;
-    $("r-art").innerHTML = RQART.svg(artKey, { disc: k === "run" && !R.pausedAt ? "#DCE3FF" : "#ffffff" });
+    $("r-art").innerHTML = RQART.svg(artKey, { disc: k === "run" && !R.pausedAt ? "#E3E7F7" : "#F9FAFC" });
     $("r-art").style.setProperty("--bob", artKey === "run" ? ".42s" : artKey === "tired" ? "2.4s" : ".9s");
   }
   const kind = R.pausedAt ? "잠깐 멈춤" : RQ.NAMES[k];
