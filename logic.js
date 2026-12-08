@@ -295,22 +295,25 @@
     { id: "seatedrow", part: "pull", name: "시티드 로우", kg: 20, inc: 5, tip: "가슴을 펴고 손잡이를 배꼽 쪽으로 당기며 날개뼈를 모아요." },
     { id: "chestpress", part: "push", name: "체스트 프레스", kg: 15, inc: 5, tip: "손잡이를 가슴 높이에 맞추고 앞으로 밀어요. 어깨가 귀 쪽으로 들리지 않게." },
     { id: "shoulderpress", part: "push", name: "숄더 프레스", kg: 10, inc: 5, tip: "손잡이를 귀 옆 높이에서 머리 위로 밀어 올려요. 허리는 등받이에 붙여요." },
+    { id: "reardelt", part: "pull", name: "리어 델트", kg: 10, inc: 5, tip: "펙덱 기계에 가슴 패드를 마주 보고 앉아요. 팔을 쭉 편 채 뒤로 넓게 벌렸다가 천천히 돌아와요. 어깨는 으쓱하지 않게." },
+    { id: "assist", part: "pull", assist: true, name: "어시스트 풀업", kg: 35, inc: 5, tip: "무릎을 받침에 올리고 손잡이를 잡아 턱이 손잡이 위로 올라갈 때까지 당겨요. 보조 무게가 클수록 쉬워요. 0kg이면 혼자 턱걸이!" },
+    { id: "crunch", part: "core", name: "크런치 머신", short: "크런치", kg: 15, inc: 5, tip: "등을 등받이에 대고 손잡이를 잡은 채 배를 웅크리듯 상체를 둥글게 말아요. 팔이 아니라 배로 당겨요." },
     { id: "pushdown", part: "push", name: "케이블 푸시다운", short: "푸시다운", kg: 10, inc: 2.5, tip: "팔꿈치를 옆구리에 붙인 채 손만 아래로 밀어 팔 뒤쪽을 써요." },
     { id: "bbsquat", part: "bar", level: "hard", name: "바벨 스쿼트", kg: 20, inc: 2.5, tip: "봉을 어깨 위에 얹고 엉덩이를 뒤로 빼며 앉아요. 처음엔 빈 봉(20kg)으로, 안전바를 꼭 맞춰요." },
     { id: "rdl", part: "bar", level: "hard", name: "루마니안 데드리프트", short: "루마니안 데드", kg: 20, inc: 2.5, tip: "무릎을 살짝 굽힌 채 엉덩이를 뒤로 빼며 봉을 허벅지 따라 내려요. 등은 곧게 펴요." },
     { id: "bench", part: "bar", level: "hard", name: "벤치프레스", kg: 20, inc: 2.5, tip: "날개뼈를 모아 벤치에 붙이고 봉을 가슴 아래쪽까지 내렸다 밀어요. 처음엔 안전바나 도와줄 사람과 함께." },
   ];
   const GYM_MAP = Object.fromEntries(GYM.map((x) => [x.id, x]));
-  const GYM_PARTS = [["legs", "하체"], ["pull", "등"], ["push", "가슴 · 어깨 · 팔"], ["bar", "바벨 도전"]];
+  const GYM_PARTS = [["legs", "하체"], ["pull", "등 · 어깨 뒤"], ["push", "가슴 · 어깨 · 팔"], ["core", "복근"], ["bar", "바벨 도전"]];
   const GYM_SETS = 3, GYM_LO = 8, GYM_HI = 12, REST_SEC = 90;
   const GYM_SET_XP = 5, GYM_DONE_XP = 10, PR_XP = 20;
   // 오늘의 헬스 루틴: A → B → C in turn, one step each time a routine is finished (not by date: gym days are irregular)
   const GYM_ROUTINES = [
-    { id: "A", items: ["legpress", "chestpress", "latpull", "legcurl"] },
-    { id: "B", items: ["legext", "shoulderpress", "seatedrow", "abduction"] },
-    { id: "C", items: ["legpress", "seatedrow", "chestpress", "pushdown"] },
+    { id: "A", items: ["legpress", "chestpress", "latpull", "reardelt"] },
+    { id: "B", items: ["legext", "shoulderpress", "seatedrow", "crunch"] },
+    { id: "C", items: ["legcurl", "assist", "chestpress", "pushdown"] },
   ];
-  const BAR_SWAP = { A: { legpress: "bbsquat", legcurl: "rdl" }, C: { chestpress: "bench" } };
+  const BAR_SWAP = { A: { legpress: "bbsquat" }, C: { legcurl: "rdl", chestpress: "bench" } };
   const BAR_AFTER = 6; // finished routines before the barbell moves join
   const gymSets = (state, id, day) => state.log.filter((e) => e.kind === "gymset" && (!id || e.gym === id) && (!day || e.day === day));
   const gymClears = (state, before) => Object.keys(state.gClears || {}).filter((d) => !before || d < before).length;
@@ -320,10 +323,13 @@
     const r = GYM_ROUTINES[gymClears(state, day) % GYM_ROUTINES.length], sw = barUnlocked(state, day) ? BAR_SWAP[r.id] || {} : {};
     return { id: r.id, items: r.items.map((id0) => { const id = sw[id0] || id0, n = gymSets(state, id, day).length; return { id, sets: n, done: n >= GYM_SETS }; }) };
   }
-  // Heaviest weight lifted for 5+ reps (personal record), optionally before a given log index
+  // 어시스트 풀업: the machine pushes you up, so LESS weight is harder (0kg = a real pull-up).
+  const isAssist = (id) => !!(GYM_MAP[id] && GYM_MAP[id].assist);
+  const better = (id, a, b) => (isAssist(id) ? a < b : a > b);
+  // Best weight for 5+ reps (personal record: heaviest, or least help on the assist machine), optionally before a given log index
   function gymBest(state, id, upto) {
     let best = null;
-    state.log.forEach((e, i) => { if ((upto == null || i < upto) && e.kind === "gymset" && e.gym === id && e.reps >= 5 && (best == null || e.kg > best)) best = e.kg; });
+    state.log.forEach((e, i) => { if ((upto == null || i < upto) && e.kind === "gymset" && e.gym === id && e.reps >= 5 && (best == null || better(id, e.kg, best))) best = e.kg; });
     return best;
   }
   function gymLast(state, id, today) {
@@ -338,15 +344,16 @@
     if (now.length) { const l = now[now.length - 1]; return { kg: l.kg, reps: l.reps, why: "again" }; }
     const last = gymLast(state, id, today);
     if (!last) return { kg: x.kg, reps: GYM_HI, why: "first" };
-    const top = Math.max(...last.sets.map((s) => s.kg)), atTop = last.sets.filter((s) => s.kg === top);
+    const as = isAssist(id), dir = as ? -1 : 1; // "up" means less help on the assist machine
+    const top = (as ? Math.min : Math.max)(...last.sets.map((s) => s.kg)), atTop = last.sets.filter((s) => s.kg === top);
     const r = (state.gymRate || {})[id], rated = r && r.day === last.day ? r.rating : null;
     const allHi = atTop.length >= GYM_SETS && atTop.every((s) => s.reps >= GYM_HI);
-    if (rated !== "hard" && (allHi || (rated === "easy" && atTop.every((s) => s.reps >= 10)))) return { kg: top + x.inc, reps: GYM_LO, why: "up", last };
-    if (rated === "hard" && atTop.some((s) => s.reps < GYM_LO) && top - x.inc > 0) return { kg: top - x.inc, reps: 10, why: "down", last };
+    if (rated !== "hard" && (allHi || (rated === "easy" && atTop.every((s) => s.reps >= 10))) && !(as && top <= 0)) return { kg: Math.max(0, top + dir * x.inc), reps: GYM_LO, why: "up", last };
+    if (rated === "hard" && atTop.some((s) => s.reps < GYM_LO) && (as || top - x.inc > 0)) return { kg: top - dir * x.inc, reps: 10, why: "down", last };
     return { kg: top, reps: Math.max(GYM_LO, Math.min(GYM_HI, Math.max(...atTop.map((s) => s.reps)) + 1)), why: "same", last };
   }
   const VOL_STEPS = [1000, 5000, 10000, 30000, 100000]; // kg lifted in total: 1톤 … 100톤
-  const gymVolume = (state) => state.log.reduce((a, e) => a + (e.kind === "gymset" ? e.kg * e.reps : 0), 0);
+  const gymVolume = (state) => state.log.reduce((a, e) => a + (e.kind === "gymset" && !isAssist(e.gym) ? e.kg * e.reps : 0), 0); // assist kg is help, not load
   const tons = (kg) => (kg >= 1000 ? Math.round(kg / 100) / 10 + "톤" : Math.round(kg) + "kg");
   function addGymSet(state, id, kg, reps, sec, today) {
     const before = level(state.xp).lv, prevBest = gymBest(state, id), vol0 = gymVolume(state);
@@ -354,7 +361,7 @@
     state.log.push({ day: today, kind: "gymset", gym: id, kg, reps, sec: Math.round(sec), done: true, xp: 0 });
     out.set = gymSets(state, id, today).length;
     if (out.set === GYM_SETS) { out.exDone = true; out.xp += GYM_DONE_XP; }
-    if (reps >= 5 && prevBest != null && kg > prevBest) { out.pr = true; out.xp += PR_XP; }
+    if (reps >= 5 && prevBest != null && better(id, kg, prevBest)) { out.pr = true; out.xp += PR_XP; }
     const vol = gymVolume(state);
     VOL_STEPS.forEach((v) => { if (vol0 < v && vol >= v) { out.badges.push(v); out.xp += BADGE_XP; } });
     out.routine = gymRoutine(state, today);
@@ -494,7 +501,7 @@
 
   const API = { KEY, GOAL_MIN, WORLDS, STAGES, NAMES, totalSec, runSec, runCount, xpFor, dayKey, addDays, mondayOf,
     LADDER, WALKS, planOf, migrate, finishPlan, ratePlan, longestRun,
-    GYM, GYM_MAP, GYM_PARTS, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, BAR_AFTER, VOL_STEPS,
+    GYM, GYM_MAP, GYM_PARTS, isAssist, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, BAR_AFTER, VOL_STEPS,
     gymSets, gymClears, barUnlocked, gymCleared, gymRoutine, gymBest, gymLast, gymSuggest, gymVolume, tons, addGymSet, undoGymSet, rateGym, strengthToday,
     STRETCH, ROUTINES, ROUTINE, PREP, PREP_NEW, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
     SNACKS, SNACK, SNACK_XP, QUEST_XP, BADGE_XP, BADGE_STEPS, strengthQuest, questCleared, snackTotal, badgeLabel, badgesFor, allBadges, rateSnack, SPEEDS, snackSpeed, setSnackSpeed, tempoOf, snackN, setSnackN, snackLabel, addSnack, snacksOn, koNum, activeDays,

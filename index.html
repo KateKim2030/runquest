@@ -650,7 +650,7 @@ function openPlan(key) {
 }
 
 // ---------------- 근력: 헬스장 기구 | 맨몸 ----------------
-const fmtKg = (kg) => Math.round(kg * 10) / 10 + "kg";
+const fmtKg = (kg, id) => (id && RQ.isAssist(id) ? (kg > 0 ? "보조 " + Math.round(kg * 10) / 10 + "kg" : "보조 없이") : Math.round(kg * 10) / 10 + "kg");
 const md = (day) => +day.split("-")[1] + "/" + +day.split("-")[2];
 function viewStrength() {
   const sm = S.smode === "body" ? "body" : "gym";
@@ -665,7 +665,7 @@ function viewGym() {
     r.items.map((it) => {
       const x = RQ.GYM_MAP[it.id], g = RQ.gymSuggest(S, it.id, t);
       return '<div class="qrow' + (it.done ? " done" : "") + '"><span class="mi">' + RQART.gym(it.id, 1) + '</span><span class="nm">' + esc(x.name) +
-        "<small>" + fmtKg(g.kg) + " × " + g.reps + "회 · " + Math.min(it.sets, RQ.GYM_SETS) + "/" + RQ.GYM_SETS + "세트</small></span>" +
+        "<small>" + fmtKg(g.kg, it.id) + " × " + g.reps + "회 · " + Math.min(it.sets, RQ.GYM_SETS) + "/" + RQ.GYM_SETS + "세트</small></span>" +
         (it.done ? '<span class="ok">✓</span>' : '<button class="go" data-gymgo="' + it.id + '">시작</button>') + "</div>";
     }).join("") +
     '<div class="qnote">' + (clear ? "다음 헬스 가는 날엔 " + nextId + " 루틴이 나와요." : "4가지를 " + RQ.GYM_SETS + "세트씩 하면 보너스 +" + RQ.QUEST_XP + " XP · 다 하면 다음엔 " + nextId + " 루틴") +
@@ -675,7 +675,7 @@ function viewGym() {
     h += '<div class="part">' + label + (part === "bar" ? "<small>익숙해진 뒤에</small>" : "") + '</div><div class="snack-grid">' + RQ.GYM.filter((x) => x.part === part).map((x) => {
       const c = RQ.gymSets(S, x.id, t).length, best = RQ.gymBest(S, x.id);
       return '<button class="sn" data-gymgo="' + x.id + '"><div class="pic">' + RQART.gym(x.id, 1) + "</div>" + (c ? '<span class="cnt">✓ ' + c + "</span>" : "") + (x.level ? '<span class="tag">도전</span>' : "") +
-        "<b>" + esc(x.name) + "</b><small>" + (best != null ? "최고 " + fmtKg(best) : fmtKg(x.kg) + "부터") + "</small></button>";
+        "<b>" + esc(x.name) + "</b><small>" + (best != null ? "최고 " + fmtKg(best, x.id) : fmtKg(x.kg, x.id) + "부터") + "</small></button>";
     }).join("") + "</div>";
   });
   return h;
@@ -694,15 +694,15 @@ function startGym(id) {
 }
 function setsText(sets) {
   if (!sets.length) return "";
-  return sets.every((x) => x.kg === sets[0].kg) ? fmtKg(sets[0].kg) + " × " + sets.map((x) => x.reps).join(" · ") + "회" : sets.map((x) => fmtKg(x.kg) + "×" + x.reps).join(" · ");
+  return sets.every((x) => x.kg === sets[0].kg) ? fmtKg(sets[0].kg, sets[0].gym) + " × " + sets.map((x) => x.reps).join(" · ") + "회" : sets.map((x) => fmtKg(x.kg, x.gym) + "×" + x.reps).join(" · ");
 }
 function gyHint() {
-  const sg = G.sg, x = RQ.GYM_MAP[G.id];
-  if (sg.why === "first") return esc(x.tip) + "<br><b>처음이면 12회가 여유 있는 무게로 시작해요.</b>";
+  const sg = G.sg, x = RQ.GYM_MAP[G.id], as = RQ.isAssist(G.id);
+  if (sg.why === "first") return esc(x.tip) + "<br><b>" + (as ? "처음이면 12회가 여유 있게 보조 무게를 넉넉히 잡아요." : "처음이면 12회가 여유 있는 무게로 시작해요.") + "</b>";
   const last = sg.last ? "지난번(" + md(sg.last.day) + ") " + setsText(sg.last.sets) : "";
-  if (sg.why === "up") return last + "<br><b>다 해냈어요! 오늘은 " + fmtKg(sg.kg) + "로 올려 봐요.</b>";
-  if (sg.why === "down") return last + "<br><b>지난번에 힘들었죠. " + fmtKg(sg.kg) + "로 자세부터 다시 잡아요.</b>";
-  if (sg.why === "same") return last + "<br>같은 무게로 한 개씩 더. 3세트 모두 " + RQ.GYM_HI + "회면 무게를 올려요.";
+  if (sg.why === "up") return last + "<br><b>다 해냈어요! 오늘은 " + fmtKg(sg.kg, G.id) + (as ? "로 보조를 줄여 봐요." : "로 올려 봐요.") + "</b>";
+  if (sg.why === "down") return last + "<br><b>지난번에 힘들었죠. " + fmtKg(sg.kg, G.id) + "로 자세부터 다시 잡아요.</b>";
+  if (sg.why === "same") return last + "<br>같은 무게로 한 개씩 더. 3세트 모두 " + RQ.GYM_HI + "회면 " + (as ? "보조를 줄여요." : "무게를 올려요.");
   return esc(x.tip);
 }
 function gyDraw() {
@@ -713,13 +713,13 @@ function gyDraw() {
     (resting ? '<div class="gy-rest"><small>쉬는 시간 · 다음은 ' + n + '세트</small><b id="gy-clock"></b><div class="sk-bar"><i id="gy-bar"></i></div></div>'
       : '<div class="gy-pic">' + RQART.gym(G.id, 0).replace("<svg", '<svg id="gy-a"') + RQART.gym(G.id, 1).replace("<svg", '<svg id="gy-b" class="off"') + "</div>") +
     '<div class="gy-info">' + gyHint() + "</div>" +
-    '<div class="gy-sets">' + sets.map((e, i) => '<span class="on">' + (i + 1) + "세트 " + fmtKg(e.kg) + "×" + e.reps + "</span>").join("") +
+    '<div class="gy-sets">' + sets.map((e, i) => '<span class="on">' + (i + 1) + "세트 " + fmtKg(e.kg, G.id) + "×" + e.reps + "</span>").join("") +
       '<span class="nx">' + n + "세트" + (n > RQ.GYM_SETS ? " (추가)" : "") + "</span></div>" +
     '<div class="sk-sp"></div>' +
-    '<div class="gy-steps"><div class="gy-step"><small>무게</small><div><button data-gkg="-1" aria-label="무게 줄이기">−</button><b>' + (Math.round(G.kg * 10) / 10) + '<small>kg</small></b><button data-gkg="1" aria-label="무게 늘리기">+</button></div></div>' +
+    '<div class="gy-steps"><div class="gy-step"><small>' + (RQ.isAssist(G.id) ? "보조 무게" : "무게") + '</small><div><button data-gkg="-1" aria-label="무게 줄이기">−</button><b>' + (Math.round(G.kg * 10) / 10) + '<small>kg</small></b><button data-gkg="1" aria-label="무게 늘리기">+</button></div></div>' +
     '<div class="gy-step"><small>횟수</small><div><button data-grep="-1" aria-label="횟수 줄이기">−</button><b>' + G.reps + '<small>회</small></b><button data-grep="1" aria-label="횟수 늘리기">+</button></div></div></div>' +
     '<div class="sk-btns">' + (resting ? '<button class="btn ghost" id="gy-plus">+30초</button><button class="btn" id="gy-skip">바로 ' + n + "세트 시작</button>"
-      : '<button class="btn wide" id="gy-set">✓ ' + n + "세트 끝 (" + (Math.round(G.kg * 10) / 10) + "kg × " + G.reps + "회)</button>") + "</div>" +
+      : '<button class="btn wide" id="gy-set">✓ ' + n + "세트 끝 (" + fmtKg(G.kg, G.id) + " × " + G.reps + "회)</button>") + "</div>" +
     (sets.length ? '<button class="gy-undo" id="gy-undo">방금 세트 지우기</button>' : "");
   gyTick();
 }
@@ -766,7 +766,7 @@ function gyDone() {
     '<div class="gy-sum">' + esc(x.name) + " · " + setsText(sets) + "</div>" +
     '<div class="gain">' + (gn.xp ? "+" + gn.xp + " XP" : "") + (gn.levelUp ? "<small>🎉 레벨 업! 이제 Lv." + RQ.level(S.xp).lv + "</small>" : "") +
       (gn.questClear ? "<small>오늘의 헬스 루틴 " + r.id + " 완료 · 보너스 +" + RQ.QUEST_XP + "</small>" : "") + "</div>" +
-    (gn.pr ? '<div class="pr">🏆 최고 기록 ' + fmtKg(gn.pr) + "!</div>" : "") +
+    (gn.pr ? '<div class="pr">🏆 최고 기록 ' + fmtKg(gn.pr, G.id) + "!</div>" : "") +
     gn.badges.map((b) => '<div class="badge-new"><span class="medal on">★</span>새 배지 · 누적 ' + RQ.tons(b) + " 들어 올림</div>").join("") +
     '<div class="rate-q">오늘 이 운동 어땠어요?</div><div class="rate">' +
     '<button data-grate="easy"><span>😎</span>쉬웠다</button><button data-grate="ok"><span>🙂</span>적당했다</button><button data-grate="hard"><span>🥵</span>힘들었다</button></div><div class="hint" id="grhint"></div>' +
@@ -811,7 +811,7 @@ function viewLog() {
     '<div class="brow"><div class="bt"><span>헬스 · 누적 무게</span><small>' + RQ.tons(vol) + (vNext ? " · 다음 배지까지 " + RQ.tons(vNext - vol) : " · 모두 모았어요!") + "</small></div>" +
     '<div class="medals">' + RQ.VOL_STEPS.map((v) => '<span class="medal' + (vol >= v ? " on" : "") + '">' + (vol >= v ? "★" : v / 1000 + "t") + "</span>").join("") + "</div>" +
     '<div class="bbar"><i style="width:' + (vNext ? Math.round(((vol - vPrev) / (vNext - vPrev)) * 100) : 100) + '%"></i></div>' +
-    (bests.length ? '<div class="bests">' + bests.map(([x, b]) => "<span>🏆 " + esc(x.name) + "</span><b>" + fmtKg(b) + "</b>").join("") + "</div>" : "") + "</div>" +
+    (bests.length ? '<div class="bests">' + bests.map(([x, b]) => "<span>🏆 " + esc(x.name) + "</span><b>" + fmtKg(b, x.id) + "</b>").join("") + "</div>" : "") + "</div>" +
     RQ.SNACKS.map((x) => {
     const b = RQ.badgesFor(S, x.id), steps = RQ.BADGE_STEPS[x.kind], unit = x.kind === "time" ? "" : "개";
     const fmt = (v) => (x.kind === "time" ? (v >= 60 ? v / 60 + "분" : v + "초") : v.toLocaleString("ko-KR") + unit);
@@ -1234,7 +1234,7 @@ document.addEventListener("click", (e) => {
   if (gra && G) {
     document.querySelectorAll("[data-grate]").forEach((b) => b.classList.toggle("sel", b === gra));
     const nx = RQ.rateGym(S, G.id, gra.dataset.grate, today()); persist();
-    $("grhint").textContent = "다음엔 " + fmtKg(nx.kg) + " × " + nx.reps + "회로 시작해요." + (nx.why === "up" ? " 무게 업!" : nx.why === "down" ? " 천천히 가요." : "");
+    $("grhint").textContent = "다음엔 " + fmtKg(nx.kg, G.id) + " × " + nx.reps + "회로 시작해요." + (nx.why === "up" ? (RQ.isAssist(G.id) ? " 보조 다운!" : " 무게 업!") : nx.why === "down" ? " 천천히 가요." : "");
     return;
   }
   const pl = t.closest("[data-plan]"); if (pl) return startRun(pl.dataset.plan);

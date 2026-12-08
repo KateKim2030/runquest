@@ -143,9 +143,9 @@ ok(RQ.stretchesOn(SS, "2026-11-12") === 1 && RQ.minutesOn(SS, "2026-11-12") === 
 
 // gym machines
 const G = RQ.fresh(), GD = "2026-12-08";
-ok(RQ.GYM.length === 12 && RQ.GYM.filter((x) => x.level === "hard").length === 3 && RQ.GYM.every((x) => x.kg > 0 && x.inc > 0), "12 gym moves, 3 barbell 도전");
+ok(RQ.GYM.length === 15 && RQ.GYM.filter((x) => x.level === "hard").length === 3 && RQ.GYM.every((x) => x.kg > 0 && x.inc > 0), "15 gym moves, 3 barbell 도전");
 let gr = RQ.gymRoutine(G, GD);
-ok(gr.id === "A" && gr.items.map((x) => x.id).join() === "legpress,chestpress,latpull,legcurl", "first gym day = routine A");
+ok(gr.id === "A" && gr.items.map((x) => x.id).join() === "legpress,chestpress,latpull,reardelt", "first gym day = routine A");
 ok(RQ.gymSuggest(G, "legpress", GD).kg === 40 && RQ.gymSuggest(G, "legpress", GD).why === "first", "first time: light start weight");
 let gs = RQ.addGymSet(G, "legpress", 40, 12, 60, GD);
 ok(gs.set === 1 && gs.xp === 5 && !gs.exDone && RQ.minutesOn(G, GD) === 1, "one set +5xp, time counts");
@@ -180,8 +180,22 @@ ok(RQ.undoGymSet(R1, RQ.gymRoutine(R1, GD).items[3].id, GD) && !RQ.gymCleared(R1
 ok(RQ.strengthToday(RQ.fresh(), GD).kind === "gym", "gym tab in use -> gym routine ring");
 ok(RQ.strengthToday({ ...RQ.fresh(), smode: "body" }, GD).kind === "body", "bodyweight tab in use -> bodyweight quest ring");
 const R6 = RQ.fresh(); R6.gClears = {}; for (let i = 0; i < 6; i++) R6.gClears["2026-11-0" + (i + 1)] = true;
-ok(RQ.barUnlocked(R6, GD) && RQ.gymRoutine(R6, GD).items.map((x) => x.id).join() === "bbsquat,chestpress,latpull,rdl", "after 6 routines the barbell joins routine A");
+ok(RQ.barUnlocked(R6, GD) && RQ.gymRoutine(R6, GD).items.map((x) => x.id).join() === "bbsquat,chestpress,latpull,reardelt", "after 6 routines the barbell joins routine A");
+const R6c = { ...R6, gClears: { ...R6.gClears, "2026-11-07": true, "2026-11-08": true } };
+ok(RQ.gymRoutine(R6c, GD).id === "C" && RQ.gymRoutine(R6c, GD).items.map((x) => x.id).join() === "rdl,assist,bench,pushdown", "routine C with barbell: rdl + bench");
+ok(RQ.GYM_ROUTINES.every((r) => r.items.length === 4) && ["reardelt", "crunch", "assist"].every((id) => RQ.GYM_ROUTINES.some((r) => r.items.includes(id))), "new machines each sit in one routine, still 4 moves a day");
 ok(!RQ.gymRoutine(RQ.fresh(), GD).items.some((x) => RQ.GYM_MAP[x.id].level), "beginners never get barbell moves");
+// assist pull-up: less help = progress
+const AS = RQ.fresh();
+ok(RQ.isAssist("assist") && !RQ.isAssist("latpull") && RQ.gymSuggest(AS, "assist", GD).kg === 35, "assist starts with plenty of help");
+[0, 1, 2].forEach(() => RQ.addGymSet(AS, "assist", 35, 12, 60, GD));
+ok(RQ.gymSuggest(AS, "assist", "2026-12-10").kg === 30 && RQ.gymSuggest(AS, "assist", "2026-12-10").why === "up", "3x12 on assist -> 5kg less help");
+ok(RQ.addGymSet(AS, "assist", 30, 8, 60, "2026-12-10").pr && RQ.gymBest(AS, "assist") === 30, "less help = personal record");
+ok(RQ.gymVolume(AS) === 0, "assist weight is not counted as lifted");
+const AS2 = RQ.fresh(); [0, 1, 2].forEach(() => RQ.addGymSet(AS2, "assist", 30, 6, 60, GD));
+ok(RQ.rateGym(AS2, "assist", "hard", GD).kg === 35, "hard on assist -> more help");
+const AS0 = RQ.fresh(); [0, 1, 2].forEach(() => RQ.addGymSet(AS0, "assist", 0, 12, 60, GD));
+ok(RQ.gymSuggest(AS0, "assist", "2026-12-10").kg === 0, "0kg help stays 0 (real pull-ups)");
 // volume badges
 const V = RQ.fresh();
 gs = RQ.addGymSet(V, "legpress", 100, 10, 60, GD);
