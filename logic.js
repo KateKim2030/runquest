@@ -234,20 +234,32 @@
 
   // ---------- 스트레칭: follow-along routines; each move is a 5-second "get ready" plus a hold ----------
   const STRETCH = {
-    calf: { name: "종아리 늘리기", sec: 20, sides: true, tip: "벽을 짚고 한 발을 뒤로. 뒤꿈치를 바닥에 붙여요." , how: ["벽을 두 손으로 짚고 서요", "한 발을 크게 뒤로 빼요", "뒤꿈치를 바닥에 붙인 채 앞 무릎을 굽혀요"], feel: "뒷다리 종아리가 당기면 OK" },
-    hamstring: { name: "허벅지 뒤 늘리기", sec: 20, sides: true, tip: "앉아서 한 다리를 펴고 발끝 쪽으로 천천히 숙여요. 등은 길게." , how: ["바닥에 앉아 한 다리를 앞으로 쭉 펴요", "다른 발바닥은 펴진 다리 안쪽에 대요", "등을 길게 편 채 발끝 쪽으로 숙여요"], feel: "허벅지 뒤가 당기면 OK · 등은 말지 않기" },
-    quad: { name: "허벅지 앞 늘리기", sec: 20, sides: true, tip: "서서 한 발을 뒤로 잡아 엉덩이 쪽으로. 벽을 짚어도 좋아요." , how: ["벽이나 의자를 한 손으로 짚어요", "반대 손으로 같은 쪽 발등을 잡아요", "뒤꿈치를 엉덩이 쪽으로, 무릎은 아래로"], feel: "허벅지 앞이 당기면 OK" },
-    glute: { name: "엉덩이 늘리기", sec: 20, sides: true, tip: "의자에 앉아 한 발목을 반대쪽 무릎에 올리고 살짝 숙여요." , how: ["의자에 앉아 한 발목을 반대 무릎 위에", "등을 편 채 가슴을 앞으로 숙여요", "올린 무릎을 손으로 살짝 눌러요"], feel: "올린 다리 엉덩이가 당기면 OK" },
-    neck: { name: "목 옆 늘리기", short: "목 옆", sec: 20, sides: true, tip: "한 손으로 머리를 옆으로 살며시 당겨요. 어깨는 내리고." , how: ["바로 앉거나 서서 어깨를 내려요", "한 손을 머리 반대편 옆에 얹어요", "귀를 어깨 쪽으로 살며시 당겨요"], feel: "반대쪽 목 옆이 늘어나면 OK · 세게 당기지 않기" },
-    chest: { name: "가슴 펴기", short: "가슴 펴기", sec: 30, sides: false, tip: "등 뒤로 깍지를 끼고 가슴을 활짝. 어깨를 뒤로 모아요." , how: ["서서 등 뒤로 두 손 깍지를 껴요", "어깨를 뒤로 모으고 팔을 아래로 쭉", "가슴을 앞으로 내밀고 턱은 살짝 당겨요"], feel: "가슴 앞이 활짝 열리면 OK" },
-    hipflexor: { name: "골반 앞쪽 늘리기", sec: 20, sides: true, tip: "한 무릎을 꿇고 골반을 앞으로 밀어요. 허리는 꺾지 않아요." , how: ["한 무릎을 바닥에 대고 다른 발은 앞에", "배에 힘을 주고 골반을 앞으로 밀어요", "허리는 꺾지 말고 상체는 곧게"], feel: "꿇은 다리 골반 앞쪽이 당기면 OK" },
-    catcow: { name: "고양이-소 자세", sec: 30, sides: false, tip: "네발 자세에서 숨에 맞춰 등을 둥글게 말았다가 내려요." , how: ["네발 자세로, 손은 어깨·무릎은 골반 아래", "들이쉬며 배를 내리고 고개를 들어요", "내쉬며 등을 둥글게 말고 배꼽을 봐요"], feel: "3초씩 천천히 번갈아 · 등 전체가 풀리면 OK" },
-    child: { name: "아기 자세", sec: 40, sides: false, tip: "무릎 꿇고 엉덩이를 뒤꿈치 쪽으로, 팔은 앞으로 길게. 숨을 편하게." , how: ["무릎을 꿇고 엉덩이를 뒤꿈치에 앉혀요", "상체를 숙여 이마를 바닥에 대요", "팔은 앞으로 길게 뻗고 숨을 편하게"], feel: "등과 허리가 길게 늘어나면 OK" },
-    kneehug: { name: "무릎 당기기", sec: 20, sides: true, tip: "누워서 한 무릎을 가슴으로 끌어안아요." , how: ["바닥에 등을 대고 누워요", "한 무릎을 두 손으로 감싸 가슴 쪽으로", "다른 다리는 바닥에 길게 펴 둬요"], feel: "엉덩이와 허리 아래가 풀리면 OK" },
-    deskbend: { name: "책상 짚고 등 펴기", short: "등 펴기", sec: 30, sides: false, tip: "책상이나 의자 등받이를 짚고 엉덩이를 뒤로 빼며 등을 길게 펴요." , how: ["책상이나 의자 등받이를 두 손으로 짚어요", "뒤로 걸어가 팔과 등이 일자가 되게", "엉덩이를 뒤로 빼며 가슴을 아래로 눌러요"], feel: "등과 겨드랑이가 늘어나면 OK" },
-    seattwist: { name: "앉아서 몸통 돌리기", short: "몸통 돌리기", sec: 20, sides: true, tip: "의자에 앉아 등받이를 잡고 몸통을 천천히 돌려요. 시선도 뒤로." , how: ["의자에 바로 앉아 두 발을 바닥에", "한 손은 등받이, 다른 손은 반대 무릎에", "내쉬며 몸통과 시선을 뒤로 돌려요"], feel: "옆구리와 등이 시원하면 OK" },
-    hipstand: { name: "서서 골반 앞쪽 늘리기", short: "골반 앞쪽", sec: 20, sides: true, tip: "한 발을 뒤로 빼고 골반을 앞으로 밀어요. 책상을 짚어도 좋아요." , how: ["책상을 짚고 한 발을 크게 뒤로 빼요", "뒷발 뒤꿈치는 들고 배에 힘을 줘요", "골반을 앞으로 밀어 넣어요"], feel: "뒷다리 골반 앞쪽이 당기면 OK" },
-    twist: { name: "누워서 허리 비틀기", short: "허리 비틀기", sec: 25, sides: true, tip: "누워서 두 무릎을 한쪽으로 넘기고 시선은 반대로." , how: ["누워서 두 무릎을 세우고 팔은 양옆으로", "두 무릎을 모은 채 한쪽으로 넘겨요", "고개는 반대로, 어깨는 바닥에 붙여요"], feel: "허리와 옆구리가 풀리면 OK" },
+    calf: { part: "legs", name: "종아리 늘리기", sec: 20, sides: true, tip: "벽을 짚고 한 발을 뒤로. 뒤꿈치를 바닥에 붙여요." , how: ["벽을 두 손으로 짚고 서요", "한 발을 크게 뒤로 빼요", "뒤꿈치를 바닥에 붙인 채 앞 무릎을 굽혀요"], feel: "뒷다리 종아리가 당기면 OK" },
+    hamstring: { part: "legs", name: "허벅지 뒤 늘리기", sec: 20, sides: true, tip: "앉아서 한 다리를 펴고 발끝 쪽으로 천천히 숙여요. 등은 길게." , how: ["바닥에 앉아 한 다리를 앞으로 쭉 펴요", "다른 발바닥은 펴진 다리 안쪽에 대요", "등을 길게 편 채 발끝 쪽으로 숙여요"], feel: "허벅지 뒤가 당기면 OK · 등은 말지 않기" },
+    quad: { part: "legs", name: "허벅지 앞 늘리기", sec: 20, sides: true, tip: "서서 한 발을 뒤로 잡아 엉덩이 쪽으로. 벽을 짚어도 좋아요." , how: ["벽이나 의자를 한 손으로 짚어요", "반대 손으로 같은 쪽 발등을 잡아요", "뒤꿈치를 엉덩이 쪽으로, 무릎은 아래로"], feel: "허벅지 앞이 당기면 OK" },
+    glute: { part: "legs", name: "엉덩이 늘리기", sec: 20, sides: true, tip: "의자에 앉아 한 발목을 반대쪽 무릎에 올리고 살짝 숙여요." , how: ["의자에 앉아 한 발목을 반대 무릎 위에", "등을 편 채 가슴을 앞으로 숙여요", "올린 무릎을 손으로 살짝 눌러요"], feel: "올린 다리 엉덩이가 당기면 OK" },
+    neck: { part: "neck", name: "목 옆 늘리기", short: "목 옆", sec: 20, sides: true, tip: "한 손으로 머리를 옆으로 살며시 당겨요. 어깨는 내리고." , how: ["바로 앉거나 서서 어깨를 내려요", "한 손을 머리 반대편 옆에 얹어요", "귀를 어깨 쪽으로 살며시 당겨요"], feel: "반대쪽 목 옆이 늘어나면 OK · 세게 당기지 않기" },
+    chest: { part: "neck", name: "가슴 펴기", short: "가슴 펴기", sec: 30, sides: false, tip: "등 뒤로 깍지를 끼고 가슴을 활짝. 어깨를 뒤로 모아요." , how: ["서서 등 뒤로 두 손 깍지를 껴요", "어깨를 뒤로 모으고 팔을 아래로 쭉", "가슴을 앞으로 내밀고 턱은 살짝 당겨요"], feel: "가슴 앞이 활짝 열리면 OK" },
+    hipflexor: { part: "legs", name: "골반 앞쪽 늘리기", sec: 20, sides: true, tip: "한 무릎을 꿇고 골반을 앞으로 밀어요. 허리는 꺾지 않아요." , how: ["한 무릎을 바닥에 대고 다른 발은 앞에", "배에 힘을 주고 골반을 앞으로 밀어요", "허리는 꺾지 말고 상체는 곧게"], feel: "꿇은 다리 골반 앞쪽이 당기면 OK" },
+    catcow: { part: "back", name: "고양이-소 자세", sec: 30, sides: false, tip: "네발 자세에서 숨에 맞춰 등을 둥글게 말았다가 내려요." , how: ["네발 자세로, 손은 어깨·무릎은 골반 아래", "들이쉬며 배를 내리고 고개를 들어요", "내쉬며 등을 둥글게 말고 배꼽을 봐요"], feel: "3초씩 천천히 번갈아 · 등 전체가 풀리면 OK" },
+    child: { part: "back", name: "아기 자세", sec: 40, sides: false, tip: "무릎 꿇고 엉덩이를 뒤꿈치 쪽으로, 팔은 앞으로 길게. 숨을 편하게." , how: ["무릎을 꿇고 엉덩이를 뒤꿈치에 앉혀요", "상체를 숙여 이마를 바닥에 대요", "팔은 앞으로 길게 뻗고 숨을 편하게"], feel: "등과 허리가 길게 늘어나면 OK" },
+    kneehug: { part: "back", name: "무릎 당기기", sec: 20, sides: true, tip: "누워서 한 무릎을 가슴으로 끌어안아요." , how: ["바닥에 등을 대고 누워요", "한 무릎을 두 손으로 감싸 가슴 쪽으로", "다른 다리는 바닥에 길게 펴 둬요"], feel: "엉덩이와 허리 아래가 풀리면 OK" },
+    deskbend: { part: "back", name: "책상 짚고 등 펴기", short: "등 펴기", sec: 30, sides: false, tip: "책상이나 의자 등받이를 짚고 엉덩이를 뒤로 빼며 등을 길게 펴요." , how: ["책상이나 의자 등받이를 두 손으로 짚어요", "뒤로 걸어가 팔과 등이 일자가 되게", "엉덩이를 뒤로 빼며 가슴을 아래로 눌러요"], feel: "등과 겨드랑이가 늘어나면 OK" },
+    seattwist: { part: "back", name: "앉아서 몸통 돌리기", short: "몸통 돌리기", sec: 20, sides: true, tip: "의자에 앉아 등받이를 잡고 몸통을 천천히 돌려요. 시선도 뒤로." , how: ["의자에 바로 앉아 두 발을 바닥에", "한 손은 등받이, 다른 손은 반대 무릎에", "내쉬며 몸통과 시선을 뒤로 돌려요"], feel: "옆구리와 등이 시원하면 OK" },
+    hipstand: { part: "legs", name: "서서 골반 앞쪽 늘리기", short: "골반 앞쪽", sec: 20, sides: true, tip: "한 발을 뒤로 빼고 골반을 앞으로 밀어요. 책상을 짚어도 좋아요." , how: ["책상을 짚고 한 발을 크게 뒤로 빼요", "뒷발 뒤꿈치는 들고 배에 힘을 줘요", "골반을 앞으로 밀어 넣어요"], feel: "뒷다리 골반 앞쪽이 당기면 OK" },
+    twist: { part: "back", name: "누워서 허리 비틀기", short: "허리 비틀기", sec: 25, sides: true, tip: "누워서 두 무릎을 한쪽으로 넘기고 시선은 반대로." , how: ["누워서 두 무릎을 세우고 팔은 양옆으로", "두 무릎을 모은 채 한쪽으로 넘겨요", "고개는 반대로, 어깨는 바닥에 붙여요"], feel: "허리와 옆구리가 풀리면 OK" },
+    chintuck: { part: "neck", name: "턱 당기기", short: "턱 당기기", sec: 20, sides: false, tip: "허리를 펴고 바르게 앉아요 시선은 앞, 턱을 뒤로 쭉 당겨요 뒷목이 길어진 채로 멈춰요", how: ["허리를 펴고 바르게 앉아요", "시선은 앞, 턱을 뒤로 쭉 당겨요", "뒷목이 길어진 채로 멈춰요"], feel: "뒷목 아래가 늘어나면 OK · 거북목에 좋아요" },
+    neckback: { part: "neck", name: "가슴 펴고 목 젖히기", short: "목 젖히기", sec: 20, sides: false, tip: "앉아서 두 손을 쇄골 위에 얹어요 날개뼈를 모아 가슴을 활짝 열어요 턱을 살짝 들며 천천히 위를 봐요", how: ["앉아서 두 손을 쇄골 위에 얹어요", "날개뼈를 모아 가슴을 활짝 열어요", "턱을 살짝 들며 천천히 위를 봐요"], feel: "목 앞쪽이 늘어나면 OK · 어지러우면 멈춰요" },
+    shoulderx: { part: "neck", name: "팔 당겨 어깨 늘리기", short: "어깨 뒤", sec: 20, sides: true, tip: "한 팔을 가슴 앞으로 쭉 뻗어요 다른 팔로 팔꿈치 위를 감싸요 몸 쪽으로 살며시 당겨요", how: ["한 팔을 가슴 앞으로 쭉 뻗어요", "다른 팔로 팔꿈치 위를 감싸요", "몸 쪽으로 살며시 당겨요"], feel: "뻗은 팔 어깨 뒤가 늘어나면 OK" },
+    triceps: { part: "neck", name: "팔 뒤 늘리기", short: "팔 뒤", sec: 20, sides: true, tip: "한 팔을 들어 팔꿈치를 굽혀요 손을 등 뒤 날개뼈 쪽으로 내려요 다른 손으로 팔꿈치를 살짝 눌러요", how: ["한 팔을 들어 팔꿈치를 굽혀요", "손을 등 뒤 날개뼈 쪽으로 내려요", "다른 손으로 팔꿈치를 살짝 눌러요"], feel: "위팔 뒤쪽이 늘어나면 OK" },
+    scapula: { part: "neck", name: "날개뼈 모으기", short: "날개뼈", sec: 20, sides: false, tip: "팔꿈치를 굽혀 W 모양을 만들어요 팔꿈치를 뒤로 당겨 날개뼈를 모아요 가슴은 펴고 어깨는 내려요", how: ["팔꿈치를 굽혀 W 모양을 만들어요", "팔꿈치를 뒤로 당겨 날개뼈를 모아요", "가슴은 펴고 어깨는 내려요"], feel: "등 가운데에 힘이 들어가면 OK · 굽은 어깨에 좋아요" },
+    upperback: { part: "neck", name: "등 위쪽 둥글게", short: "등 위쪽", sec: 20, sides: false, tip: "두 손을 깍지 껴 앞으로 쭉 뻗어요 등을 둥글게 말아 손과 멀어져요 고개를 숙여 배꼽을 봐요", how: ["두 손을 깍지 껴 앞으로 쭉 뻗어요", "등을 둥글게 말아 손과 멀어져요", "고개를 숙여 배꼽을 봐요"], feel: "날개뼈 사이가 늘어나면 OK" },
+    sidebend: { part: "back", name: "옆구리 늘리기", short: "옆구리", sec: 20, sides: true, tip: "다리를 어깨너비로 벌리고 서요 한 팔을 머리 위로 쭉 올려요 올린 팔 반대쪽으로 상체를 기울여요", how: ["다리를 어깨너비로 벌리고 서요", "한 팔을 머리 위로 쭉 올려요", "올린 팔 반대쪽으로 상체를 기울여요"], feel: "올린 팔 쪽 옆구리가 늘어나면 OK" },
+    cobra: { part: "back", name: "엎드려 상체 들기", short: "상체 들기", sec: 30, sides: false, tip: "엎드려 손을 어깨 옆 바닥에 짚어요 골반은 바닥에 붙인 채 팔을 펴요 배와 허리를 늘이며 숨을 편하게", how: ["엎드려 손을 어깨 옆 바닥에 짚어요", "골반은 바닥에 붙인 채 팔을 펴요", "배와 허리를 늘이며 숨을 편하게"], feel: "허리가 편해지면 OK · 아프면 팔꿈치 자세로" },
+    sphinx: { part: "back", name: "엎드려 팔꿈치 세우기", short: "팔꿈치 세우기", sec: 30, sides: false, tip: "엎드려 팔꿈치를 어깨 아래에 둬요 골반은 붙이고 상체를 살짝 들어요 어깨는 귀에서 멀리, 목은 길게", how: ["엎드려 팔꿈치를 어깨 아래에 둬요", "골반은 붙이고 상체를 살짝 들어요", "어깨는 귀에서 멀리, 목은 길게"], feel: "허리와 배 앞이 편하게 늘어나면 OK" },
+    forwardfold: { part: "legs", name: "서서 앞으로 숙이기", short: "앞으로 숙이기", sec: 20, sides: false, tip: "다리를 골반 너비로 벌리고 서요 무릎을 살짝 굽힌 채 앞으로 숙여요 팔과 머리는 힘을 빼고 늘어뜨려요", how: ["다리를 골반 너비로 벌리고 서요", "무릎을 살짝 굽힌 채 앞으로 숙여요", "팔과 머리는 힘을 빼고 늘어뜨려요"], feel: "허벅지 뒤와 등이 늘어나면 OK · 일어날 땐 천천히" },
+    butterfly: { part: "legs", name: "나비 자세", short: "나비 자세", sec: 30, sides: false, tip: "앉아서 두 발바닥을 맞대요 발을 몸 쪽으로 당겨 손으로 잡아요 등을 펴고 무릎을 바닥 쪽으로 내려요", how: ["앉아서 두 발바닥을 맞대요", "발을 몸 쪽으로 당겨 손으로 잡아요", "등을 펴고 무릎을 바닥 쪽으로 내려요"], feel: "허벅지 안쪽이 늘어나면 OK" },
+    figure4: { part: "legs", name: "누워서 엉덩이 늘리기", short: "누워서 엉덩이", sec: 25, sides: true, tip: "누워서 두 무릎을 세워요 한 발목을 반대쪽 무릎 위에 올려요 아래 다리 허벅지를 잡아 가슴 쪽으로", how: ["누워서 두 무릎을 세워요", "한 발목을 반대쪽 무릎 위에 올려요", "아래 다리 허벅지를 잡아 가슴 쪽으로"], feel: "올린 다리 엉덩이가 당기면 OK" },
   };
   const ROUTINES = [
     { id: "afterrun", name: "운동 후 스트레칭", desc: "헬스·달리기 뒤 다리를 풀어 줘요", items: ["calf", "hamstring", "quad", "glute"] },
@@ -255,12 +267,20 @@
     { id: "bed", name: "자기 전 스트레칭", desc: "바닥에서 편하게 마무리", items: ["catcow", "child", "kneehug", "twist"] },
   ];
   const ROUTINE = Object.fromEntries(ROUTINES.map((x) => [x.id, x]));
+  // One move on its own: rid "one:<id>" (both sides if it has sides). Smaller reward than a full routine.
+  const STRETCH_PARTS = [["neck", "목 · 어깨"], ["back", "등 · 허리"], ["legs", "다리 · 엉덩이"]];
+  const STRETCH_ONE_XP = 5;
+  const isOne = (rid) => String(rid).startsWith("one:");
+  function routineOf(rid) {
+    if (isOne(rid)) { const id = rid.slice(4), x = STRETCH[id]; return x ? { id: rid, name: x.name, desc: "", items: [id], one: true } : null; }
+    return ROUTINE[rid] || null;
+  }
   // A new move gets a longer get-ready (the voice reads its 1-2-3 steps); the other side only needs a short one.
   const PREP = 5, PREP_NEW = 12, STRETCH_XP = 20;
   // One step per side: { id, side: "" | "왼쪽" | "오른쪽", sec, prep, at, first } where `at` is when its get-ready count starts.
   function routineSteps(rid) {
     const out = []; let t = 0;
-    ROUTINE[rid].items.forEach((id) => (STRETCH[id].sides ? ["왼쪽", "오른쪽"] : [""]).forEach((side) => {
+    routineOf(rid).items.forEach((id) => (STRETCH[id].sides ? ["왼쪽", "오른쪽"] : [""]).forEach((side) => {
       const first = side !== "오른쪽", prep = first ? PREP_NEW : PREP;
       out.push({ id, side, sec: STRETCH[id].sec, prep, at: t, first }); t += prep + STRETCH[id].sec;
     }));
@@ -277,7 +297,7 @@
   }
   // A finished routine earns XP; a stopped one still adds its time to today's movement.
   function addStretch(state, rid, sec, complete, today) {
-    const xp = complete ? STRETCH_XP : 0;
+    const xp = complete ? (isOne(rid) ? STRETCH_ONE_XP : STRETCH_XP) : 0;
     state.xp += xp;
     state.log.push({ day: today, kind: "stretch", routine: rid, sec: Math.round(sec), done: !!complete, xp });
     return { xp };
@@ -503,7 +523,7 @@
     LADDER, WALKS, planOf, migrate, finishPlan, ratePlan, longestRun,
     GYM, GYM_MAP, GYM_PARTS, isAssist, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, BAR_AFTER, VOL_STEPS,
     gymSets, gymClears, barUnlocked, gymCleared, gymRoutine, gymBest, gymLast, gymSuggest, gymVolume, tons, addGymSet, undoGymSet, rateGym, strengthToday,
-    STRETCH, ROUTINES, ROUTINE, PREP, PREP_NEW, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
+    STRETCH, ROUTINES, ROUTINE, STRETCH_PARTS, STRETCH_ONE_XP, routineOf, isOne, PREP, PREP_NEW, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
     SNACKS, SNACK, SNACK_XP, QUEST_XP, BADGE_XP, BADGE_STEPS, strengthQuest, questCleared, snackTotal, badgeLabel, badgesFor, allBadges, rateSnack, SPEEDS, snackSpeed, setSnackSpeed, tempoOf, snackN, setSnackN, snackLabel, addSnack, snacksOn, koNum, activeDays,
     reachedCooldown, exportData, importData,
     fresh, start, addManual, undoManual, minutesOn, level, week,

@@ -138,6 +138,10 @@ rp = RQ.routinePos(rs, 12 + 12);
 ok(rp.i === 0 && rp.phase === "hold" && rp.left === 8, "then the hold");
 ok(RQ.routinePos(rs, 33).i === 1 && RQ.routinePos(rs, 33).phase === "prep" && RQ.routinePos(rs, 228).done, "moves on to the other side, ends at total");
 const SS = RQ.fresh();
+ok(Object.values(RQ.STRETCH).length === 26 && Object.values(RQ.STRETCH).every((x) => RQ.STRETCH_PARTS.some((p) => p[0] === x.part)), "26 stretches, each in a body-part group");
+const one = RQ.routineSteps("one:figure4");
+ok(one.length === 2 && one[0].prep === 12 && RQ.routineTotal(one) === 12 + 25 + 5 + 25 && RQ.routineOf("one:cobra").items.join() === "cobra" && !RQ.routineOf("one:nope"), "one move on its own, both sides");
+ok(RQ.addStretch(RQ.fresh(), "one:cobra", 42, true, "2026-11-12").xp === 5, "a single move gives +5xp");
 ok(RQ.addStretch(SS, "afterrun", 228, true, "2026-11-12").xp === 20 && RQ.addStretch(SS, "desk", 60, false, "2026-11-12").xp === 0, "finished routine +20xp, stopped 0");
 ok(RQ.stretchesOn(SS, "2026-11-12") === 1 && RQ.minutesOn(SS, "2026-11-12") === 4, "stretch time counts toward today");
 

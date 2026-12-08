@@ -548,6 +548,15 @@ ol.how li::before { content: counter(h); position: absolute; left: 0; top: 1px; 
 .ring .num small { display: block; font-size: 11px; color: var(--soft); font-family: var(--fun); letter-spacing: 0; margin-bottom: 1px; }
 nav .ic { fill: none; }
 nav .ic rect { fill: currentColor; }
+/* ===== 한 동작씩 ===== */
+.one-h { font-size: 23px; margin: 26px 4px 2px; }
+.one-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.one-grid button { background: var(--card); border: 0; border-radius: 18px; padding: 8px 6px 10px; font: inherit; color: var(--ink); text-align: center; }
+.one-grid .mi { position: relative; display: block; aspect-ratio: 1; background: var(--walk); border-radius: 14px; overflow: hidden; margin-bottom: 6px; }
+.one-grid .mi svg { width: 100%; height: 100%; display: block; }
+.one-grid .mi .ok { position: absolute; top: 5px; right: 5px; font-style: normal; background: var(--lime); color: var(--ink); border-radius: 99px; font-size: 11px; font-weight: 800; padding: 1px 6px; }
+.one-grid b { display: block; font-size: 14px; line-height: 1.2; letter-spacing: -.4px; }
+.one-grid small { display: block; font-size: 12px; color: var(--soft); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -876,7 +885,7 @@ function viewLog() {
   }).join("") + "</div>";
   h += '<div class="card"><div class="eyebrow">RECORDS</div>' + (recent.length ? recent.map((e) => {
     const [, m, d] = e.day.split("-");
-    if (e.kind === "stretch") return '<div class="rec"><span class="when">' + +e.day.split("-")[1] + "/" + +e.day.split("-")[2] + '</span><span class="what">' + (e.done ? "◆ " : "◇ ") + "스트레칭 · " + esc((RQ.ROUTINE[e.routine] || {}).name || "") + '</span><span class="t">' + (e.sec < 60 ? e.sec + "초" : Math.round(e.sec / 60) + "분") + "</span></div>";
+    if (e.kind === "stretch") return '<div class="rec"><span class="when">' + +e.day.split("-")[1] + "/" + +e.day.split("-")[2] + '</span><span class="what">' + (e.done ? "◆ " : "◇ ") + "스트레칭 · " + esc((RQ.routineOf(e.routine) || {}).name || "") + '</span><span class="t">' + (e.sec < 60 ? e.sec + "초" : Math.round(e.sec / 60) + "분") + "</span></div>";
     if (e.kind === "gymset") return '<div class="rec"><span class="when">' + md(e.day) + '</span><span class="what">🏋 ' + esc(RQ.GYM_MAP[e.gym].name) + " " + setsText(e.sets) + '</span><span class="t">' + e.sets.length + "세트</span></div>";
     if (e.kind === "run" || e.kind === "walk") { const pp = RQ.planOf(e.plan);
       return '<div class="rec"><span class="when">' + md(e.day) + '</span><span class="what">' + (e.kind === "walk" ? (e.done ? "🚶 " : "⏸ ") + pp.title : (e.done ? "★ 달리기 " : "⏸ 달리기 ") + pp.short + (e.done ? " 클리어" : " 중간에 멈춤")) + " " + (rateIc[e.rating] || "") + '</span><span class="t">' + Math.round(e.sec / 60) + "분</span></div>"; }
@@ -1030,19 +1039,28 @@ function viewStretch() {
         '<h2 style="font-size:25px">' + esc(r.name) + '</h2><div class="sub">' + esc(r.desc) + '</div><div class="rt-pics" style="grid-template-columns:repeat(' + r.items.length + ',1fr)">' +
         r.items.map((id, k) => '<button data-guide="' + r.id + '" data-gid="' + id + '"><span class="mi">' + RQART.st(id, 0) + '<em>' + (k + 1) + "</em></span>" + esc(RQ.STRETCH[id].short || RQ.STRETCH[id].name.replace(" 늘리기", "")) + "</button>").join("") +
         '</div><div class="rt-btns"><button class="btn ghost" data-guide="' + r.id + '">동작 보기</button><button class="btn" data-stretchgo="' + r.id + '">▶ 시작하기</button></div></div>';
-    }).join("");
+    }).join("") + viewStretchOne(t);
+}
+// Every move on its own, grouped by body part: tap → its card → follow just that one.
+function viewStretchOne(t) {
+  const done = new Set(S.log.filter((e) => e.day === t && e.kind === "stretch" && e.done && RQ.isOne(e.routine)).map((e) => e.routine.slice(4)));
+  return '<h2 class="one-h">한 동작씩 골라 하기</h2><div class="sub" style="margin:0 4px 6px">시간 날 때 아픈 곳 하나만 풀어도 좋아요. 누르면 순서를 보고 바로 따라 할 수 있어요.</div>' +
+    RQ.STRETCH_PARTS.map(([part, label]) => '<div class="part">' + label + '</div><div class="one-grid">' +
+      Object.keys(RQ.STRETCH).filter((id) => RQ.STRETCH[id].part === part).map((id) => { const x = RQ.STRETCH[id];
+        return '<button data-guide="one:' + id + '"><span class="mi">' + RQART.st(id, 0) + (done.has(id) ? '<em class="ok">✓</em>' : "") + "</span><b>" + esc(x.short || x.name) + "</b><small>" + x.sec + "초" + (x.sides ? " · 양쪽" : "") + "</small></button>"; }).join("") + "</div>").join("");
 }
 
 const stretchMin = (rid) => Math.round(RQ.routineTotal(RQ.routineSteps(rid)) / 60);
 const howList = (x) => '<ol class="how">' + x.how.map((h) => "<li>" + esc(h) + "</li>").join("") + '</ol><div class="feel">' + esc(x.feel) + "</div>";
 // Step-by-step move cards (like a printed stretching sheet): number, picture, 1-2-3, where you should feel it.
 function openStretchGuide(rid, focus) {
-  const r = RQ.ROUTINE[rid];
-  $("sheetbox").innerHTML = '<div class="eyebrow">STRETCH GUIDE · 약 ' + stretchMin(rid) + "분</div><h2>" + esc(r.name) + '</h2><div class="sub">이 순서대로 해요. 양쪽 동작은 왼쪽 → 오른쪽.</div>' +
+  const r = RQ.routineOf(rid), one = r.one, x1 = RQ.STRETCH[r.items[0]];
+  $("sheetbox").innerHTML = (one ? '<div class="eyebrow">ONE STRETCH · ' + x1.sec + "초" + (x1.sides ? " × 양쪽" : "") + "</div><h2>" + esc(r.name) + '</h2><div class="sub">이 동작 하나만 따라 해요. ' + (x1.sides ? "왼쪽 → 오른쪽 순서예요." : "") + "</div>"
+      : '<div class="eyebrow">STRETCH GUIDE · 약 ' + stretchMin(rid) + "분</div><h2>" + esc(r.name) + '</h2><div class="sub">이 순서대로 해요. 양쪽 동작은 왼쪽 → 오른쪽.</div>') +
     r.items.map((id, k) => { const x = RQ.STRETCH[id];
       return '<div class="gd" id="gd-' + id + '"><div class="gd-head"><span class="gd-n">' + (k + 1) + "</span><b>" + esc(x.name) + "</b><small>" + x.sec + "초" + (x.sides ? " · 양쪽" : "") + '</small></div>' +
         '<div class="gd-body"><span class="mi">' + RQART.st(id, 0) + "</span>" + howList(x) + "</div></div>"; }).join("") +
-    '<button class="btn" data-stretchgo="' + rid + '">▶ 이대로 따라 하기</button>';
+    '<button class="btn" data-stretchgo="' + rid + '">▶ ' + (one ? "이 동작 따라 하기" : "이대로 따라 하기") + "</button>";
   $("sheet").classList.add("show"); armBack();
   const sb = $("sheetbox"); sb.scrollTop = 0;
   if (focus) { const el = $("gd-" + focus); if (el) { el.classList.add("focus"); setTimeout(() => (sb.scrollTop = el.offsetTop - 12), 30); } }
@@ -1058,7 +1076,7 @@ function startStretch(rid) {
   const steps = RQ.routineSteps(rid);
   STR = { rid, steps, total: RQ.routineTotal(steps), startAt: Date.now(), pausedMs: 0, pausedAt: 0, said: {}, shown: "", skip: 0 };
   $("skbox").className = "sk st";
-  $("skbox").innerHTML = '<div class="sk-top"><b style="font-weight:400">' + esc(RQ.ROUTINE[rid].name) + '</b><button id="st-stop">그만하기</button></div>' +
+  $("skbox").innerHTML = '<div class="sk-top"><b style="font-weight:400">' + esc(RQ.routineOf(rid).name) + '</b><button id="st-stop">그만하기</button></div>' +
     '<div class="sk-pic" id="st-pic"></div><div class="st-name" id="st-name"></div><div class="st-how" id="st-how"></div>' +
     '<div class="sk-num" id="st-num"></div><div class="sk-cue" id="st-cue"></div><div class="st-dots" id="st-dots"></div><div class="st-next" id="st-next"></div><div class="sk-sp"></div>' +
     '<div class="sk-btns"><button class="btn ghost" id="st-pause">일시정지</button><button class="btn" id="st-skip">다음 동작</button></div>';
@@ -1108,14 +1126,14 @@ function strSkip() {
 function strFinish(complete) {
   if (!STR) return;
   clearInterval(strTimer); strTimer = null; unwake();
-  const rid = STR.rid, r = RQ.ROUTINE[rid], real = Math.max(0, Math.min(strEl(), STR.total) - STR.skip), full = complete && real >= STR.total / 2;
+  const rid = STR.rid, r = RQ.routineOf(rid), real = Math.max(0, Math.min(strEl(), STR.total) - STR.skip), full = complete && real >= STR.total / 2;
   STR = null;
   if (real < 10) return closeSnack();
   const out = RQ.addStretch(S, rid, real, full, today()); persist();
   if (complete) { say("끝! 몸이 한결 가벼워졌죠?", true); buzz(BUZZ.done); beep(784, .15); setTimeout(() => beep(1047, .3), 170); }
   $("skbox").className = "sk sk-done";
   $("skbox").innerHTML = '<div class="sk-sp"></div><div class="burst">' + RQART.svg(full ? "cheer" : "walk") + "</div>" +
-    '<div class="clear-title" style="font-size:30px">' + (full ? esc(r.name) + " 완료!" : "여기까지 OK!") + "</div>" +
+    '<div class="clear-title" style="font-size:30px">' + (full ? esc(r.name) + (r.one ? " 끝!" : " 완료!") : "여기까지 OK!") + "</div>" +
     '<div class="gain">' + (out.xp ? "+" + out.xp + " XP" : "") + "<small>" + (real >= 60 ? Math.round(real / 60) + "분" : Math.round(real) + "초") + " 스트레칭이 오늘 움직임에 들어갔어요" +
     (full ? "" : complete ? " · 절반 넘게 따라 하면 XP를 받아요" : "") + "</small></div>" +
     '<div class="sk-sp"></div><div class="sk-btns"><button class="btn ghost" id="sk-close">닫기</button><button class="btn" data-stretchgo="' + rid + '">한 번 더</button></div>';
