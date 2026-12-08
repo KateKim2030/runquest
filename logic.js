@@ -1,4 +1,4 @@
-// 런퀘스트 — pure game logic (no DOM). Loaded by index.html and by test.js under node.
+// 헬스퀘스트 (formerly 런퀘스트) — pure game logic (no DOM). Loaded by index.html and by test.js under node.
 (function (root) {
   "use strict";
   const KEY = "runquest-v1";
@@ -62,6 +62,60 @@
   const runSec = (s) => s.segs.filter((x) => x[0] === "run").reduce((a, x) => a + x[1], 0);
   const runCount = (s) => s.segs.filter((x) => x[0] === "run").length;
   const xpFor = (s) => Math.round(totalSec(s) / 60) * 10 + (s.boss ? 200 : 0);
+  // (WORLDS / STAGES are the old 24-stage map: kept only to move old progress onto the ladder and to show old records.)
+
+  // ---------- 달리기 8단계 사다리 (lighter than the old map: no day lock, 3-minute warm-up / cool-down) ----------
+  const LADDER = [
+    ["1분 뛰기 5번", reps(5, R(1), K(2))],
+    ["2분 뛰기 5번", reps(5, R(2), K(2))],
+    ["3분 뛰기 4번", reps(4, R(3), K(2))],
+    ["5분 뛰기 3번", reps(3, R(5), K(2))],
+    ["8분 뛰기 2번", reps(2, R(8), K(3))],
+    ["10분 뛰기 2번", reps(2, R(10), K(3))],
+    ["15분 이어 달리기", [R(15)]],
+    ["20분 이어 달리기", [R(20)]],
+  ].map(([title, core], i) => ({ idx: i, lv: i + 1, id: (i + 1) + "단계", title, segs: [W(3), ...core, C(3)] }));
+  const WALKS = [10, 20, 30];
+  const longestRun = (segs) => Math.max(0, ...segs.filter((x) => x[0] === "run").map((x) => x[1]));
+  // "run:3" = ladder step 4, "walk:20" = a 20-minute walk
+  function planOf(key) {
+    const [kind, v] = String(key).split(":"), n = +v;
+    if (kind === "walk" && WALKS.includes(n)) return { key, kind, title: n + "분 걷기", segs: [K(n)], xp: n * 5 };
+    const st = LADDER[n] || LADDER[0];
+    return { key: "run:" + st.idx, kind: "run", idx: st.idx, title: "달리기 " + st.id + " · " + st.title, short: st.id, segs: st.segs, xp: Math.round(totalSec(st) / 60) * 10 + (st.idx === LADDER.length - 1 ? 100 : 0) };
+  }
+  // Old map progress → ladder: unlock every step whose longest run was already done on the map.
+  function migrate(state) {
+    if (state.runTop == null) {
+      const last = state.cleared > 0 ? STAGES[Math.min(state.cleared, STAGES.length) - 1] : null;
+      const L = last ? longestRun(last.segs) : 0;
+      state.runTop = Math.min(LADDER.length - 1, LADDER.filter((x) => longestRun(x.segs) <= L).length);
+      state.runNext = state.runTop;
+    }
+    return state;
+  }
+  // Record a walk or a run. A finished run opens the next step (the "힘들었다" answer brings it back to the same step).
+  function finishPlan(state, key, sec, completed, today) {
+    const p = planOf(key), before = level(state.xp).lv, out = { xp: 0, newTop: false, levelUp: false, allClear: false };
+    if (completed) {
+      out.xp = p.xp;
+      if (p.kind === "run") {
+        const nx = Math.min(p.idx + 1, LADDER.length - 1);
+        if (nx > state.runTop) { state.runTop = nx; out.newTop = true; }
+        if (p.idx === LADDER.length - 1) { out.allClear = !state.runAll; state.runAll = true; }
+        state.runNext = nx;
+      }
+    } else out.xp = Math.floor(sec / 60) * (p.kind === "run" ? 5 : 3);
+    state.xp += out.xp;
+    state.log.push({ day: today, kind: p.kind, plan: p.key, sec: Math.round(sec), done: !!completed, xp: out.xp });
+    out.levelUp = level(state.xp).lv > before;
+    return out;
+  }
+  function ratePlan(state, key, rating) {
+    const p = planOf(key), last = state.log[state.log.length - 1];
+    if (last && last.plan === p.key) last.rating = rating;
+    if (p.kind === "run") state.runNext = rating === "hard" ? p.idx : Math.min(p.idx + 1, state.runTop);
+  }
 
   // ---------- dates (local calendar days) ----------
   const pad = (n) => String(n).padStart(2, "0");
@@ -73,56 +127,10 @@
   // ---------- state ----------
   function fresh() {
     return { v: 1, started: false, cleared: 0, lastClearDay: null, repeatIdx: null, xp: 0,
-      log: [], voice: true, safetyOk: false };
+      log: [], voice: true, safetyOk: false, runTop: 0, runNext: 0, mode: "strength", smode: "gym" };
   }
-  function start(state, fromWorld) {
-    const s = { ...fresh(), started: true, safetyOk: true, voice: state.voice };
-    s.cleared = fromWorld === 2 ? 4 : 0; // world 1 marked as passed
-    s.skippedWorld1 = fromWorld === 2;
-    return s;
-  }
-  // How a map node looks today: done | today | tomorrow | lock
-  function nodeState(state, idx, today) {
-    if (idx < state.cleared) return "done";
-    if (idx === state.cleared && idx < STAGES.length) return state.lastClearDay === today ? "tomorrow" : "today";
-    return "lock";
-  }
-  // The stage the "오늘" card suggests
-  function todayPlan(state, today) {
-    if (state.cleared >= STAGES.length) return { kind: "allclear", stage: STAGES[STAGES.length - 1] };
-    const next = STAGES[state.cleared];
-    if (state.lastClearDay === today) return { kind: "rest", stage: next, last: STAGES[state.cleared - 1] };
-    if (state.repeatIdx != null && state.repeatIdx < state.cleared)
-      return { kind: "repeat", stage: STAGES[state.repeatIdx], next };
-    return { kind: "new", stage: next };
-  }
-  const canPlay = (state, idx, today) => { const n = nodeState(state, idx, today); return n === "done" || n === "today"; };
-
-  // Record a finished (or stopped) session. Returns a summary for the result screen.
-  function finish(state, idx, sec, completed, today) {
-    const st = STAGES[idx];
-    const out = { xp: 0, newClear: false, levelUp: false, worldClear: false };
-    const before = level(state.xp).lv;
-    if (completed) {
-      out.xp = xpFor(st);
-      if (idx === state.cleared && state.lastClearDay !== today) {
-        state.cleared += 1; state.lastClearDay = today; out.newClear = true;
-        out.worldClear = st.boss;
-      }
-      if (state.repeatIdx === idx) state.repeatIdx = null;
-    } else {
-      out.xp = Math.floor(sec / 60) * 5; // half rate for a stopped run
-    }
-    state.xp += out.xp;
-    state.log.push({ day: today, kind: "stage", stage: st.id, idx, sec: Math.round(sec), done: !!completed, xp: out.xp });
-    out.levelUp = level(state.xp).lv > before;
-    return out;
-  }
-  // Rating after a cleared run: "hard" suggests replaying the same stage next time
-  function rate(state, idx, rating) {
-    const last = state.log[state.log.length - 1];
-    if (last && last.idx === idx) last.rating = rating;
-    state.repeatIdx = rating === "hard" ? idx : (state.repeatIdx === idx ? null : state.repeatIdx);
+  function start(state) {
+    return { ...fresh(), started: true, safetyOk: true, voice: state.voice };
   }
   function addManual(state, minutes, today) {
     state.log.push({ day: today, kind: "manual", sec: minutes * 60, done: true, xp: minutes });
@@ -242,7 +250,7 @@
     twist: { name: "누워서 허리 비틀기", short: "허리 비틀기", sec: 25, sides: true, tip: "누워서 두 무릎을 한쪽으로 넘기고 시선은 반대로." },
   };
   const ROUTINES = [
-    { id: "afterrun", name: "달리기 후 스트레칭", desc: "뛴 다리를 풀어 줘요", items: ["calf", "hamstring", "quad", "glute"] },
+    { id: "afterrun", name: "운동 후 스트레칭", desc: "헬스·달리기 뒤 다리를 풀어 줘요", items: ["calf", "hamstring", "quad", "glute"] },
     { id: "desk", name: "오래 앉은 뒤 스트레칭", desc: "매트 없이 서거나 의자에 앉아서 · 사무실용", items: ["neck", "chest", "deskbend", "seattwist", "hipstand"] },
     { id: "bed", name: "자기 전 스트레칭", desc: "바닥에서 편하게 마무리", items: ["catcow", "child", "kneehug", "twist"] },
   ];
@@ -274,6 +282,115 @@
   }
   const stretchesOn = (state, day, rid) => state.log.filter((e) => e.day === day && e.kind === "stretch" && e.done && (!rid || e.routine === rid)).length;
 
+  // ---------- 헬스장 기구 운동: weight × reps per set, rest timer between sets ----------
+  // kg = suggested first weight (light on purpose), inc = smallest jump on that machine / bar.
+  const GYM = [
+    { id: "legpress", part: "legs", name: "레그프레스", kg: 40, inc: 5, tip: "등과 엉덩이를 등받이에 붙이고 발은 어깨너비로. 다리를 펼 때 무릎을 끝까지 잠그지 않아요." },
+    { id: "legext", part: "legs", name: "레그 익스텐션", kg: 15, inc: 5, tip: "무릎 옆을 기계 회전축에 맞추고, 발목 패드를 천천히 들어 올렸다 내려요." },
+    { id: "legcurl", part: "legs", name: "레그 컬", kg: 15, inc: 5, tip: "허벅지 패드로 다리를 고정하고, 발목 패드를 엉덩이 쪽으로 당겼다가 천천히 돌아와요." },
+    { id: "abduction", part: "legs", name: "힙 어브덕션", kg: 20, inc: 5, tip: "등을 등받이에 붙이고 무릎으로 패드를 밀어 벌렸다가 천천히 모아요." },
+    { id: "latpull", part: "pull", name: "랫풀다운", kg: 20, inc: 5, tip: "바를 어깨보다 넓게 잡고 가슴 위쪽으로 당겨요. 몸을 뒤로 크게 젖히지 않아요." },
+    { id: "seatedrow", part: "pull", name: "시티드 로우", kg: 20, inc: 5, tip: "가슴을 펴고 손잡이를 배꼽 쪽으로 당기며 날개뼈를 모아요." },
+    { id: "chestpress", part: "push", name: "체스트 프레스", kg: 15, inc: 5, tip: "손잡이를 가슴 높이에 맞추고 앞으로 밀어요. 어깨가 귀 쪽으로 들리지 않게." },
+    { id: "shoulderpress", part: "push", name: "숄더 프레스", kg: 10, inc: 5, tip: "손잡이를 귀 옆 높이에서 머리 위로 밀어 올려요. 허리는 등받이에 붙여요." },
+    { id: "pushdown", part: "push", name: "케이블 푸시다운", short: "푸시다운", kg: 10, inc: 2.5, tip: "팔꿈치를 옆구리에 붙인 채 손만 아래로 밀어 팔 뒤쪽을 써요." },
+    { id: "bbsquat", part: "bar", level: "hard", name: "바벨 스쿼트", kg: 20, inc: 2.5, tip: "봉을 어깨 위에 얹고 엉덩이를 뒤로 빼며 앉아요. 처음엔 빈 봉(20kg)으로, 안전바를 꼭 맞춰요." },
+    { id: "rdl", part: "bar", level: "hard", name: "루마니안 데드리프트", short: "루마니안 데드", kg: 20, inc: 2.5, tip: "무릎을 살짝 굽힌 채 엉덩이를 뒤로 빼며 봉을 허벅지 따라 내려요. 등은 곧게 펴요." },
+    { id: "bench", part: "bar", level: "hard", name: "벤치프레스", kg: 20, inc: 2.5, tip: "날개뼈를 모아 벤치에 붙이고 봉을 가슴 아래쪽까지 내렸다 밀어요. 처음엔 안전바나 도와줄 사람과 함께." },
+  ];
+  const GYM_MAP = Object.fromEntries(GYM.map((x) => [x.id, x]));
+  const GYM_PARTS = [["legs", "하체"], ["pull", "등"], ["push", "가슴 · 어깨 · 팔"], ["bar", "바벨 도전"]];
+  const GYM_SETS = 3, GYM_LO = 8, GYM_HI = 12, REST_SEC = 90;
+  const GYM_SET_XP = 5, GYM_DONE_XP = 10, PR_XP = 20;
+  // 오늘의 헬스 루틴: A → B → C in turn, one step each time a routine is finished (not by date: gym days are irregular)
+  const GYM_ROUTINES = [
+    { id: "A", items: ["legpress", "chestpress", "latpull", "legcurl"] },
+    { id: "B", items: ["legext", "shoulderpress", "seatedrow", "abduction"] },
+    { id: "C", items: ["legpress", "seatedrow", "chestpress", "pushdown"] },
+  ];
+  const BAR_SWAP = { A: { legpress: "bbsquat", legcurl: "rdl" }, C: { chestpress: "bench" } };
+  const BAR_AFTER = 6; // finished routines before the barbell moves join
+  const gymSets = (state, id, day) => state.log.filter((e) => e.kind === "gymset" && (!id || e.gym === id) && (!day || e.day === day));
+  const gymClears = (state, before) => Object.keys(state.gClears || {}).filter((d) => !before || d < before).length;
+  const barUnlocked = (state, day) => gymClears(state, day) >= BAR_AFTER;
+  const gymCleared = (state, day) => !!(state.gClears && state.gClears[day]);
+  function gymRoutine(state, day) {
+    const r = GYM_ROUTINES[gymClears(state, day) % GYM_ROUTINES.length], sw = barUnlocked(state, day) ? BAR_SWAP[r.id] || {} : {};
+    return { id: r.id, items: r.items.map((id0) => { const id = sw[id0] || id0, n = gymSets(state, id, day).length; return { id, sets: n, done: n >= GYM_SETS }; }) };
+  }
+  // Heaviest weight lifted for 5+ reps (personal record), optionally before a given log index
+  function gymBest(state, id, upto) {
+    let best = null;
+    state.log.forEach((e, i) => { if ((upto == null || i < upto) && e.kind === "gymset" && e.gym === id && e.reps >= 5 && (best == null || e.kg > best)) best = e.kg; });
+    return best;
+  }
+  function gymLast(state, id, today) {
+    const prev = state.log.filter((e) => e.kind === "gymset" && e.gym === id && e.day < today);
+    if (!prev.length) return null;
+    const day = prev[prev.length - 1].day;
+    return { day, sets: prev.filter((e) => e.day === day) };
+  }
+  // What to put on the machine today. Double progression: once every set reaches 12 reps, add the smallest jump and go back to 8.
+  function gymSuggest(state, id, today) {
+    const x = GYM_MAP[id], now = gymSets(state, id, today);
+    if (now.length) { const l = now[now.length - 1]; return { kg: l.kg, reps: l.reps, why: "again" }; }
+    const last = gymLast(state, id, today);
+    if (!last) return { kg: x.kg, reps: GYM_HI, why: "first" };
+    const top = Math.max(...last.sets.map((s) => s.kg)), atTop = last.sets.filter((s) => s.kg === top);
+    const r = (state.gymRate || {})[id], rated = r && r.day === last.day ? r.rating : null;
+    const allHi = atTop.length >= GYM_SETS && atTop.every((s) => s.reps >= GYM_HI);
+    if (rated !== "hard" && (allHi || (rated === "easy" && atTop.every((s) => s.reps >= 10)))) return { kg: top + x.inc, reps: GYM_LO, why: "up", last };
+    if (rated === "hard" && atTop.some((s) => s.reps < GYM_LO) && top - x.inc > 0) return { kg: top - x.inc, reps: 10, why: "down", last };
+    return { kg: top, reps: Math.max(GYM_LO, Math.min(GYM_HI, Math.max(...atTop.map((s) => s.reps)) + 1)), why: "same", last };
+  }
+  const VOL_STEPS = [1000, 5000, 10000, 30000, 100000]; // kg lifted in total: 1톤 … 100톤
+  const gymVolume = (state) => state.log.reduce((a, e) => a + (e.kind === "gymset" ? e.kg * e.reps : 0), 0);
+  const tons = (kg) => (kg >= 1000 ? Math.round(kg / 100) / 10 + "톤" : Math.round(kg) + "kg");
+  function addGymSet(state, id, kg, reps, sec, today) {
+    const before = level(state.xp).lv, prevBest = gymBest(state, id), vol0 = gymVolume(state);
+    const out = { xp: GYM_SET_XP, set: 0, exDone: false, pr: false, badges: [], questClear: false };
+    state.log.push({ day: today, kind: "gymset", gym: id, kg, reps, sec: Math.round(sec), done: true, xp: 0 });
+    out.set = gymSets(state, id, today).length;
+    if (out.set === GYM_SETS) { out.exDone = true; out.xp += GYM_DONE_XP; }
+    if (reps >= 5 && prevBest != null && kg > prevBest) { out.pr = true; out.xp += PR_XP; }
+    const vol = gymVolume(state);
+    VOL_STEPS.forEach((v) => { if (vol0 < v && vol >= v) { out.badges.push(v); out.xp += BADGE_XP; } });
+    out.routine = gymRoutine(state, today);
+    if (out.routine.items.every((it) => it.done) && !gymCleared(state, today)) {
+      state.gClears = { ...(state.gClears || {}), [today]: true };
+      out.questClear = true; out.xp += QUEST_XP;
+    }
+    state.log[state.log.length - 1].xp = out.xp;
+    state.xp += out.xp;
+    out.levelUp = level(state.xp).lv > before;
+    return out;
+  }
+  // Undo the last set of this exercise (typo in weight or reps). Bonuses it gave go away with it.
+  function undoGymSet(state, id, today) {
+    for (let i = state.log.length - 1; i >= 0; i--) {
+      const e = state.log[i];
+      if (e.day === today && e.kind === "gymset" && e.gym === id) {
+        state.xp -= e.xp; state.log.splice(i, 1);
+        if (gymCleared(state, today) && !gymRoutine(state, today).items.every((it) => it.done)) delete state.gClears[today];
+        return true;
+      }
+    }
+    return false;
+  }
+  function rateGym(state, id, rating, today) {
+    state.gymRate = { ...(state.gymRate || {}), [id]: { day: today, rating } };
+    return gymSuggest(state, id, addDays(today, 1));
+  }
+  // Inner ring on the home card: the gym routine on gym days (or when the gym tab is the one in use), the bodyweight quest otherwise.
+  function strengthToday(state, day) {
+    const body = state.log.some((e) => e.day === day && e.kind === "snack");
+    const gym = gymSets(state, null, day).length > 0 || gymCleared(state, day) || (!body && state.smode !== "body");
+    const clear = questCleared(state, day) || gymCleared(state, day);
+    if (gym && !questCleared(state, day)) { const r = gymRoutine(state, day); return { kind: "gym", got: r.items.filter((x) => x.done).length, of: r.items.length, clear }; }
+    const q = strengthQuest(state, day);
+    return { kind: "body", got: q.filter((x) => x.done).length, of: q.length, clear };
+  }
+
   function undoManual(state, today) {
     for (let i = state.log.length - 1; i >= 0; i--) {
       const e = state.log[i];
@@ -295,7 +412,7 @@
     state.log.forEach((e) => { if (e.day >= from && e.day <= to) sum[e.day] = (sum[e.day] || 0) + e.sec; });
     const set = new Set(Object.keys(sum).filter((d) => sum[d] >= 300));
     // a cleared strength quest also makes the day count, even though three sets take under two minutes
-    Object.keys(state.qClears || {}).forEach((d) => { if (d >= from && d <= to) set.add(d); });
+    [state.qClears, state.gClears].forEach((c) => Object.keys(c || {}).forEach((d) => { if (d >= from && d <= to) set.add(d); }));
     return set;
   }
   function week(state, today) {
@@ -330,14 +447,15 @@
   function reachedCooldown(segs, elapsed) { const p = segmentAt(segs, elapsed); return p.done || p.i >= segs.length - 1; }
 
   // ---------- backup ----------
+  // app id stays "runquest" so old and new backup files both load
   const exportData = (state, now) => JSON.stringify({ app: "runquest", exported: now || "", state });
   function importData(text) {
     let o;
     try { o = JSON.parse(text); } catch (e) { throw new Error("파일을 읽을 수 없어요."); }
     const st = o && o.app === "runquest" ? o.state : o;
     if (!st || st.v !== 1 || !Array.isArray(st.log) || typeof st.cleared !== "number" || typeof st.xp !== "number")
-      throw new Error("런퀘스트 백업 파일이 아니에요.");
-    return { ...fresh(), ...st };
+      throw new Error("헬스퀘스트 백업 파일이 아니에요.");
+    return migrate({ ...fresh(), runTop: null, ...st });
   }
 
   const NAMES = { warm: "준비 걷기", walk: "걷기", fast: "빠르게 걷기", run: "뛰기", cool: "마무리 걷기" };
@@ -366,16 +484,20 @@
   }
 
   function load(storage) {
-    try { const raw = storage && storage.getItem(KEY); if (raw) return { ...fresh(), ...JSON.parse(raw) }; } catch (e) {}
+    // runTop: null so a state saved before the ladder existed gets its progress moved over
+    try { const raw = storage && storage.getItem(KEY); if (raw) return migrate({ ...fresh(), runTop: null, ...JSON.parse(raw) }); } catch (e) {}
     return fresh();
   }
   function save(storage, state) { try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   const API = { KEY, GOAL_MIN, WORLDS, STAGES, NAMES, totalSec, runSec, runCount, xpFor, dayKey, addDays, mondayOf,
+    LADDER, WALKS, planOf, migrate, finishPlan, ratePlan, longestRun,
+    GYM, GYM_MAP, GYM_PARTS, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, BAR_AFTER, VOL_STEPS,
+    gymSets, gymClears, barUnlocked, gymCleared, gymRoutine, gymBest, gymLast, gymSuggest, gymVolume, tons, addGymSet, undoGymSet, rateGym, strengthToday,
     STRETCH, ROUTINES, ROUTINE, PREP, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
     SNACKS, SNACK, SNACK_XP, QUEST_XP, BADGE_XP, BADGE_STEPS, strengthQuest, questCleared, snackTotal, badgeLabel, badgesFor, allBadges, rateSnack, SPEEDS, snackSpeed, setSnackSpeed, tempoOf, snackN, setSnackN, snackLabel, addSnack, snacksOn, koNum, activeDays,
     reachedCooldown, exportData, importData,
-    fresh, start, nodeState, todayPlan, canPlay, finish, rate, addManual, undoManual, minutesOn, level, week,
+    fresh, start, addManual, undoManual, minutesOn, level, week,
     streakWeeks, segmentAt, fmtSay, clock, runNo, announce, load, save };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.RQ = API;
 })(this);

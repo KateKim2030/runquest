@@ -1,4 +1,4 @@
-// 런퀘스트 illustrations — one recurring runner (headband + bun), flat fills with royal-blue outlines.
+// 헬스퀘스트 illustrations — one recurring runner (headband + bun), flat fills with royal-blue outlines.
 // Every limb is drawn twice: a wide ink stroke, then a narrower colour stroke, which gives the outlined-tube look.
 (function (root) {
   "use strict";
@@ -161,6 +161,74 @@
     hipstand: [{ p: { head: [106, 36], neck: [105, 60], hip: [102, 112], ba: [[90, 84], [98, 106]], fa: [[120, 84], [110, 106]], bl: [[84, 146], [60, 174]], fl: [[122, 144], [128, 178]] }, m: "smile" }],
     twist: [{ p: { head: [38, 162], neck: [60, 166], hip: [108, 168], ba: [[82, 175], [104, 177]], fa: [[70, 142], [78, 118]], bl: [[134, 148], [150, 174]], fl: [[130, 152], [146, 176]] }, m: "sleep", bg: mat }],
   };
+  // ---------- 헬스장 기구: machine props + two frames per move (A = start, B = effort) ----------
+  const PADC = K.gold;
+  const box = (x, y, w, h, fill, rx) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx == null ? 4 : rx) + '" fill="' + fill + '" stroke="' + K.ink + '" stroke-width="3"/>';
+  const bar = (pts, w) => '<path d="M' + pts.map(pt).join(" L") + '" fill="none" stroke="' + K.ink + '" stroke-width="' + (w || 5) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  const plate = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + K.ink + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.62).toFixed(1) + '" fill="#4b5785"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.2).toFixed(1) + '" fill="' + K.sky + '"/>';
+  const tower = (x) => box(x, 14, 28, 170, "#e8dac4", 3) + bar([[x + 14, 24], [x + 14, 112]], 3) + [0, 1, 2, 3, 4].map((i) => box(x + 5, 120 + i * 11, 18, 8, K.sky, 2)).join("");
+  function seat(x, y, w, back) {
+    const c = x + w / 2;
+    return bar([[c, y + 8], [c, 182]], 6) + bar([[c - 24, 183], [c + 24, 183]], 6) + (back ? box(back[0], back[1], 11, back[2] - back[1], PADC, 5) : "") + box(x, y, w, 10, PADC, 5);
+  }
+  const SEATED = seat(52, 130, 50, [44, 64, 132]);
+  const SIT = { head: [80, 52], neck: [78, 76], hip: [76, 124], bl: [[112, 128], [114, 176]], fl: [[116, 126], [118, 176]] };
+  const sit = (arms, legs) => ({ ...SIT, ...arms, ...(legs || {}) });
+  const UP = { head: [104, 38], neck: [102, 62], hip: [98, 112], bl: [[96, 146], [92, 178]], fl: [[102, 146], [106, 178]] };
+  const rack = bar([[30, 30], [30, 184]], 6) + bar([[170, 30], [170, 184]], 6) + bar([[30, 60], [44, 60]], 5) + bar([[170, 60], [156, 60]], 5);
+  const GX = {
+    legpress: [
+      { p: { head: [43, 68], neck: [54, 90], hip: [76, 132], ba: [[70, 108], [84, 130]], fa: [[72, 106], [88, 128]], bl: [[104, 92], [126, 118]], fl: [[108, 90], [130, 116]] }, m: "smile",
+        bg: bar([[24, 184], [192, 184]], 6) + bar([[72, 150], [72, 182]], 6) + bar([[110, 172], [192, 150]], 5) + tube([[34, 84], [58, 140]], PADC, 12) + tube([[60, 144], [94, 148]], PADC, 12), fg: box(142, 88, 12, 62, K.sky) },
+      { p: { head: [43, 68], neck: [54, 90], hip: [76, 132], ba: [[70, 108], [84, 130]], fa: [[72, 106], [88, 128]], bl: [[112, 122], [150, 110]], fl: [[116, 120], [154, 108]] }, m: "grit",
+        bg: bar([[24, 184], [192, 184]], 6) + bar([[72, 150], [72, 182]], 6) + bar([[110, 172], [192, 150]], 5) + tube([[34, 84], [58, 140]], PADC, 12) + tube([[60, 144], [94, 148]], PADC, 12), fg: box(166, 80, 12, 62, K.sky) }],
+    legext: [
+      { p: sit({ ba: [[86, 102], [92, 128]], fa: [[90, 100], [98, 126]] }), m: "smile", bg: tower(8) + SEATED + bar([[118, 134], [128, 160]], 5), fg: box(122, 152, 14, 20, PADC, 6) },
+      { p: sit({ ba: [[86, 102], [92, 128]], fa: [[90, 100], [98, 126]] }, { bl: [[112, 128], [154, 116]], fl: [[116, 126], [158, 114]] }), m: "grit", bg: tower(8) + SEATED + bar([[118, 134], [148, 110]], 5), fg: box(140, 96, 20, 12, PADC, 6) }],
+    legcurl: [
+      { p: sit({ ba: [[86, 102], [92, 128]], fa: [[90, 100], [98, 126]] }, { bl: [[112, 128], [154, 120]], fl: [[116, 126], [158, 118]] }), m: "smile", bg: tower(8) + SEATED + bar([[118, 134], [146, 134]], 5), fg: box(96, 100, 30, 12, PADC, 6) + box(140, 128, 20, 12, PADC, 6) },
+      { p: sit({ ba: [[86, 102], [92, 128]], fa: [[90, 100], [98, 126]] }, { bl: [[112, 128], [100, 170]], fl: [[116, 126], [104, 168]] }), m: "grit", bg: tower(8) + SEATED + bar([[118, 134], [96, 156]], 5), fg: box(96, 100, 30, 12, PADC, 6) + box(86, 148, 12, 20, PADC, 6) }],
+    abduction: [
+      { p: { head: [100, 50], neck: [100, 74], hip: [100, 124], ba: [[84, 100], [70, 124]], fa: [[116, 100], [130, 124]], bl: [[90, 136], [88, 178]], fl: [[110, 136], [112, 178]] }, m: "smile",
+        bg: box(72, 58, 56, 76, PADC, 10) + seat(56, 130, 88), fg: box(68, 124, 12, 22, PADC, 5) + box(120, 124, 12, 22, PADC, 5) },
+      { p: { head: [100, 50], neck: [100, 74], hip: [100, 124], ba: [[84, 100], [70, 124]], fa: [[116, 100], [130, 124]], bl: [[66, 134], [70, 178]], fl: [[134, 134], [130, 178]] }, m: "grit",
+        bg: box(72, 58, 56, 76, PADC, 10) + seat(56, 130, 88), fg: box(44, 122, 12, 22, PADC, 5) + box(144, 122, 12, 22, PADC, 5) }],
+    latpull: [
+      { p: { head: [92, 52], neck: [90, 76], hip: [92, 124], ba: [[102, 50], [108, 22]], fa: [[104, 48], [112, 20]], bl: [[126, 124], [126, 176]], fl: [[130, 122], [130, 176]] }, m: "smile",
+        bg: tower(162) + bar([[176, 6], [112, 6]], 5) + seat(68, 130, 48) + bar([[162, 105], [140, 105]], 4), fg: box(108, 100, 34, 10, PADC, 5) + bar([[112, 18], [112, 6]], 3) + bar([[80, 18], [142, 18]], 7) },
+      { p: { head: [92, 52], neck: [90, 76], hip: [92, 124], ba: [[78, 100], [104, 82]], fa: [[82, 98], [108, 80]], bl: [[126, 124], [126, 176]], fl: [[130, 122], [130, 176]] }, m: "grit",
+        bg: tower(162) + bar([[176, 6], [112, 6]], 5) + seat(68, 130, 48) + bar([[162, 105], [140, 105]], 4) + bar([[112, 80], [112, 6]], 3), fg: box(108, 100, 34, 10, PADC, 5) + bar([[80, 80], [142, 80]], 7) }],
+    seatedrow: [
+      { p: { head: [76, 68], neck: [72, 92], hip: [68, 140], ba: [[98, 104], [126, 110]], fa: [[100, 102], [130, 108]], bl: [[104, 120], [136, 146]], fl: [[108, 118], [140, 144]] }, m: "smile",
+        bg: tower(170) + seat(44, 146, 48) + bar([[154, 122], [162, 168]], 8) + bar([[162, 168], [162, 184]], 6), fg: bar([[136, 109], [172, 109]], 3) + box(128, 100, 8, 18, PADC, 3) },
+      { p: { head: [76, 68], neck: [72, 92], hip: [68, 140], ba: [[48, 110], [88, 118]], fa: [[52, 108], [92, 116]], bl: [[104, 120], [136, 146]], fl: [[108, 118], [140, 144]] }, m: "grit",
+        bg: tower(170) + seat(44, 146, 48) + bar([[154, 122], [162, 168]], 8) + bar([[162, 168], [162, 184]], 6), fg: bar([[98, 117], [172, 109]], 3) + box(90, 108, 8, 18, PADC, 3) }],
+    chestpress: [
+      { p: sit({ ba: [[60, 96], [96, 84]], fa: [[64, 94], [100, 82]] }), m: "smile", bg: tower(8) + bar([[104, 80], [112, 36], [36, 28]], 5) + SEATED, fg: box(97, 72, 9, 22, PADC, 4) },
+      { p: sit({ ba: [[106, 80], [134, 78]], fa: [[108, 78], [138, 76]] }), m: "grit", bg: tower(8) + bar([[140, 74], [130, 32], [36, 28]], 5) + SEATED, fg: box(135, 66, 9, 22, PADC, 4) }],
+    shoulderpress: [
+      { p: sit({ ba: [[92, 98], [96, 62]], fa: [[96, 96], [100, 60]] }), m: "smile", bg: tower(8) + SEATED, fg: box(88, 52, 22, 8, PADC, 3) },
+      { p: sit({ ba: [[88, 48], [92, 16]], fa: [[92, 46], [96, 14]] }), m: "grit", bg: tower(8) + SEATED, fg: box(84, 6, 22, 8, PADC, 3) }],
+    pushdown: [
+      { p: { ...UP, ba: [[104, 92], [126, 74]], fa: [[108, 90], [130, 72]] }, m: "smile", bg: tower(166) + bar([[180, 14], [146, 14]], 5), fg: bar([[132, 72], [146, 16]], 3) + bar([[122, 72], [140, 72]], 6) },
+      { p: { ...UP, ba: [[104, 92], [118, 118]], fa: [[108, 90], [122, 116]] }, m: "grit", bg: tower(166) + bar([[180, 14], [146, 14]], 5), fg: bar([[124, 116], [146, 16]], 3) + bar([[112, 118], [132, 114]], 6) }],
+    bbsquat: [
+      { p: { head: [100, 36], neck: [100, 60], hip: [100, 110], ba: [[86, 74], [98, 58]], fa: [[88, 72], [102, 56]], bl: [[98, 146], [92, 178]], fl: [[104, 146], [108, 178]] }, m: "smile", bg: rack + plate(100, 58, 24) },
+      { p: { head: [114, 66], neck: [104, 90], hip: [80, 132], ba: [[92, 104], [104, 88]], fa: [[94, 102], [108, 86]], bl: [[112, 140], [96, 178]], fl: [[118, 138], [106, 178]] }, m: "grit", bg: rack + plate(104, 88, 24) }],
+    rdl: [
+      { p: { head: [102, 38], neck: [100, 62], hip: [100, 112], ba: [[100, 88], [104, 118]], fa: [[102, 88], [106, 118]], bl: [[98, 146], [94, 178]], fl: [[102, 146], [106, 178]] }, m: "smile", fg: plate(105, 124, 22) },
+      { p: { head: [148, 76], neck: [128, 86], hip: [78, 110], ba: [[128, 112], [128, 140]], fa: [[130, 112], [130, 140]], bl: [[86, 144], [90, 178]], fl: [[90, 144], [96, 178]] }, m: "grit", fg: plate(130, 148, 22) }],
+    bench: [
+      { p: { head: [38, 116], neck: [60, 122], hip: [118, 124], ba: [[78, 110], [72, 92]], fa: [[82, 108], [76, 90]], bl: [[146, 126], [152, 180]], fl: [[150, 124], [158, 180]] }, m: "smile",
+        bg: bar([[52, 144], [52, 182]], 6) + bar([[128, 144], [128, 182]], 6) + box(36, 134, 104, 10, PADC, 5), fg: plate(74, 86, 18) },
+      { p: { head: [38, 116], neck: [60, 122], hip: [118, 124], ba: [[62, 96], [62, 64]], fa: [[64, 94], [66, 62]], bl: [[146, 126], [152, 180]], fl: [[150, 124], [158, 180]] }, m: "grit",
+        bg: bar([[52, 144], [52, 182]], 6) + bar([[128, 144], [128, 182]], 6) + box(36, 134, 104, 10, PADC, 5), fg: plate(64, 58, 18) }],
+  };
+  function gym(id, frame, opts) {
+    const f = (GX[id] || GX.legpress)[frame ? 1 : 0];
+    return poseSvg(f, opts || {}, f.fg);
+  }
+
   function poseSvg(f, opts, extra) {
     const fig = figure(f.p, f.m, f.dir);
     const body = (f.bg || "") + (f.bg === mat ? "" : shadow(f.p.hip[0], 34)) +
@@ -191,6 +259,6 @@
     const g = opts.flip ? '<g transform="translate(200 0) scale(-1 1)">' + body + "</g>" : body;
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + disc + g + "</svg>";
   }
-  const API = { svg, ex, st, SCENES: Object.keys(SCENES), EXERCISES: Object.keys(EX), STRETCHES: Object.keys(ST) };
+  const API = { svg, ex, st, gym, SCENES: Object.keys(SCENES), EXERCISES: Object.keys(EX), STRETCHES: Object.keys(ST), GYM: Object.keys(GX) };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.RQART = API;
 })(this);

@@ -1,4 +1,4 @@
-# Draws the app icon: night-sky square, orange track arc, gold star flag.
+# Draws the app icon: night-sky square, orange track arc, gold star flag, dumbbell node.
 import sys
 from PIL import Image, ImageDraw
 def icon(size):
@@ -18,8 +18,12 @@ def icon(size):
     d.polygon([(72 * u, 29 * u), (92 * u, 37 * u), (72 * u, 46 * u)], fill="#ef8a62")
     # GO node
     d.ellipse([24 * u, 30 * u, 56 * u, 62 * u], fill="#162660", outline="#162660", width=int(2.6 * u))
-    # play triangle inside node
-    d.polygon([(36 * u, 38 * u), (49 * u, 46 * u), (36 * u, 54 * u)], fill="#F1E4D1")
+    # dumbbell inside the node (헬스퀘스트)
+    d.rounded_rectangle([31 * u, 44.6 * u, 49 * u, 47.4 * u], radius=1 * u, fill="#F1E4D1")
+    for x0 in (29.5, 46.5):
+        d.rounded_rectangle([x0 * u, 38.5 * u, (x0 + 4) * u, 53.5 * u], radius=1.5 * u, fill="#f3c766")
+    for x0 in (27, 51):
+        d.rounded_rectangle([x0 * u, 41.5 * u, (x0 + 2.4) * u, 50.5 * u], radius=1 * u, fill="#f3c766")
     return im.resize((size, size), Image.LANCZOS)
 out = sys.argv[1]
 for name, s in [("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180)]:

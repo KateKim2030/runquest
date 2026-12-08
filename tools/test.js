@@ -6,38 +6,33 @@ const ok = (c, msg) => { if (c) pass++; else { fail++; console.log("FAIL:", msg)
 ok(RQ.STAGES.length === 24, "24 stages");
 ok(RQ.STAGES.every((s) => s.segs[0][0] === "warm" && s.segs[s.segs.length - 1][0] === "cool"), "every stage has warm-up and cool-down");
 ok(RQ.STAGES[23].id === "6-보스" && RQ.runSec(RQ.STAGES[23]) === 1800, "final boss is 30 min run");
-const s21 = RQ.STAGES[4];
-ok(s21.id === "2-1" && RQ.runCount(s21) === 5 && RQ.totalSec(s21) === 23 * 60, "2-1 = 1분x5, 23분");
 ok(RQ.STAGES.every((s) => RQ.totalSec(s) <= 41 * 60), "no stage longer than 41 min");
 
-// start from world 2
-let S = RQ.start(RQ.fresh(), 2);
+// running ladder
+ok(RQ.LADDER.length === 8 && RQ.LADDER.every((x) => x.segs[0][0] === "warm" && x.segs[x.segs.length - 1][0] === "cool"), "8 steps with warm-up and cool-down");
+ok(RQ.LADDER.every((x) => RQ.totalSec(x) <= 30 * 60) && RQ.longestRun(RQ.LADDER[7].segs) === 1200, "no step over 30 min, last is 20 min nonstop");
+let S = RQ.start(RQ.fresh());
 const D1 = "2026-11-11", D2 = "2026-11-12", D3 = "2026-11-13";
-ok(S.cleared === 4 && RQ.nodeState(S, 3, D1) === "done" && RQ.nodeState(S, 4, D1) === "today", "world 2 start");
-ok(RQ.todayPlan(S, D1).stage.id === "2-1", "today = 2-1");
-
-// stopped run: no clear, partial xp
-let r = RQ.finish(S, 4, 7 * 60 + 30, false, D1);
-ok(!r.newClear && S.cleared === 4 && r.xp === 35, "stopped run is not a clear, xp 7*5");
+ok(S.runTop === 0 && S.runNext === 0 && S.mode === "strength" && S.smode === "gym", "new user: step 1, strength home, gym first");
+let r = RQ.finishPlan(S, "run:0", 7 * 60 + 30, false, D1);
+ok(!r.newTop && S.runTop === 0 && r.xp === 35, "stopped run: no new step, xp 7*5");
 ok(RQ.minutesOn(S, D1) === 7, "stopped minutes count toward today");
-
-// clear 2-1 → next stage opens tomorrow
-r = RQ.finish(S, 4, RQ.totalSec(s21), true, D1);
-ok(r.newClear && S.cleared === 5 && r.xp === 230, "clear 2-1 +230xp");
-ok(RQ.nodeState(S, 5, D1) === "tomorrow" && RQ.todayPlan(S, D1).kind === "rest", "2-2 waits until tomorrow");
-r = RQ.finish(S, 4, RQ.totalSec(s21), true, D1);
-ok(!r.newClear && S.cleared === 5 && r.xp === 230, "replay same day gives xp only");
-ok(RQ.nodeState(S, 5, D2) === "today", "2-2 opens next day");
-
-// hard rating suggests repeat
-RQ.rate(S, 4, "hard");
-let p = RQ.todayPlan(S, D2);
-ok(p.kind === "repeat" && p.stage.id === "2-1" && p.next.id === "2-2", "hard → repeat 2-1 suggested");
-RQ.finish(S, 4, RQ.totalSec(s21), true, D2);
-RQ.rate(S, 4, "ok");
-ok(RQ.todayPlan(S, D2).kind === "new" && S.repeatIdx === null, "after an ok replay, back to new stage");
-RQ.finish(S, 5, RQ.totalSec(RQ.STAGES[5]), true, D2);
-ok(S.cleared === 6 && RQ.todayPlan(S, D3).stage.id === "2-3", "2-2 cleared, 2-3 next");
+r = RQ.finishPlan(S, "run:0", RQ.totalSec(RQ.LADDER[0]), true, D1);
+ok(r.newTop && S.runTop === 1 && S.runNext === 1 && r.xp === 190, "clear step 1 opens step 2 the same day, +190xp: " + r.xp);
+RQ.ratePlan(S, "run:0", "hard");
+ok(S.runNext === 0 && S.runTop === 1, "hard -> suggest the same step again, step 2 stays open");
+RQ.finishPlan(S, "run:0", RQ.totalSec(RQ.LADDER[0]), true, D2); RQ.ratePlan(S, "run:0", "ok");
+ok(S.runNext === 1, "ok -> next step");
+r = RQ.finishPlan(S, "walk:20", 1200, true, "2026-11-14");
+ok(r.xp === 100 && S.log[S.log.length - 1].kind === "walk" && RQ.minutesOn(S, "2026-11-14") === 20, "20-minute walk +100xp, counts 20 min");
+const L = RQ.fresh(); L.runTop = 7;
+r = RQ.finishPlan(L, "run:7", RQ.totalSec(RQ.LADDER[7]), true, D1);
+ok(r.allClear && L.runAll && L.runTop === 7 && r.xp === 360, "step 8 clear = all clear bonus: " + r.xp);
+ok(!RQ.finishPlan(L, "run:7", 1560, true, D2).allClear, "all clear only once");
+// old 24-stage progress moves onto the ladder
+const mig = (cleared) => RQ.migrate({ ...RQ.fresh(), runTop: null, cleared }).runTop;
+ok(mig(0) === 0 && mig(4) === 0 && mig(5) === 1 && mig(8) === 2 && mig(12) === 4 && mig(24) === 7, "old map -> ladder: " + [0, 4, 5, 8, 12, 24].map(mig));
+ok(RQ.load({ getItem: () => JSON.stringify({ v: 1, cleared: 6, xp: 500, log: [] }) }).runTop === 1, "load migrates an old save");
 
 // manual minutes and undo
 RQ.addManual(S, 10, D3);
@@ -53,7 +48,7 @@ ok(RQ.streakWeeks(W, "2026-11-11") === 1, "last week 3 days → 1 week streak, t
 ok(RQ.streakWeeks(W, "2026-11-13") === 2 && RQ.week(W, "2026-11-13").active === 3, "this week hits 3 → 2 weeks");
 
 // timer positions
-const segs = s21.segs;
+const segs = RQ.STAGES[4].segs;
 ok(RQ.segmentAt(segs, 0).type === "warm" && RQ.segmentAt(segs, 300).type === "run", "segment at 5:00 is run");
 ok(RQ.segmentAt(segs, 359.5).type === "run" && RQ.segmentAt(segs, 360).type === "walk", "run ends at 6:00");
 ok(RQ.segmentAt(segs, 23 * 60).done, "done at end");
@@ -64,14 +59,8 @@ ok(RQ.clock(65.2) === "1:06" && RQ.fmtSay(90) === "1분 30초", "formatting");
 // level curve
 ok(RQ.level(0).lv === 1 && RQ.level(300).lv === 2 && RQ.level(699).lv === 2 && RQ.level(700).lv === 3, "levels 300/400");
 
-// all clear
-const A = RQ.start(RQ.fresh(), 2);
-let day = "2026-12-01";
-for (let i = 4; i < 24; i++) { RQ.finish(A, i, RQ.totalSec(RQ.STAGES[i]), true, day); day = RQ.addDays(day, 2); }
-ok(A.cleared === 24 && RQ.todayPlan(A, day).kind === "allclear", "all 24 cleared");
-
 // snack workouts
-const N = RQ.start(RQ.fresh(), 2);
+const N = RQ.start(RQ.fresh());
 ok(RQ.SNACKS.length === 14 && RQ.snackN(N, "squat") === 10, "14 snacks, squat 10");
 ok(RQ.setSnackN(N, "squat", 15) === 15 && RQ.snackN(N, "squat") === 15 && RQ.setSnackN(N, "squat", 99) === 30, "squat count adjustable, max 30");
 RQ.setSnackN(N, "squat", 10);
@@ -117,9 +106,9 @@ const cs = RQ.STAGES[4].segs; // 2-1: warm 5, (run 1 + walk 2) x4 + run 1, cool 
 ok(!RQ.reachedCooldown(cs, 17 * 60 + 59) && RQ.reachedCooldown(cs, 18 * 60 + 1) && RQ.reachedCooldown(cs, 23 * 60), "cool-down starts at 18:00 in 2-1");
 const QA = RQ.fresh(); QA.qClears = { "2026-11-10": true, "2026-11-11": true, "2026-11-12": true };
 ok(RQ.week(QA, "2026-11-12").active === 3 && RQ.week(QA, "2026-11-12").days[1].active && RQ.streakWeeks(QA, "2026-11-12") === 1, "strength quest days count toward the week");
-const EX = RQ.start(RQ.fresh(), 2); RQ.addSnack(EX, "squat", 10, 20, "2026-11-12"); EX.mode = "strength";
+const EX = RQ.start(RQ.fresh()); RQ.addSnack(EX, "squat", 10, 20, "2026-11-12"); EX.mode = "strength";
 const back = RQ.importData(RQ.exportData(EX, "2026-11-12T00:00:00Z"));
-ok(back.cleared === 4 && back.log.length === 1 && back.mode === "strength" && back.xp === EX.xp, "backup round trip");
+ok(back.runTop === 0 && back.log.length === 1 && back.mode === "strength" && back.xp === EX.xp, "backup round trip");
 let threw = 0; ["nope", "{}", '{"v":1}', '{"app":"runquest","state":{"v":2,"log":[],"cleared":0,"xp":0}}'].forEach((x) => { try { RQ.importData(x); } catch (e) { threw++; } });
 ok(threw === 4, "bad backup files are rejected");
 
@@ -150,6 +139,52 @@ ok(RQ.routinePos(rs, 26).i === 1 && RQ.routinePos(rs, 200).done, "moves on to th
 const SS = RQ.fresh();
 ok(RQ.addStretch(SS, "afterrun", 200, true, "2026-11-12").xp === 20 && RQ.addStretch(SS, "desk", 60, false, "2026-11-12").xp === 0, "finished routine +20xp, stopped 0");
 ok(RQ.stretchesOn(SS, "2026-11-12") === 1 && RQ.minutesOn(SS, "2026-11-12") === 4, "stretch time counts toward today");
+
+// gym machines
+const G = RQ.fresh(), GD = "2026-12-08";
+ok(RQ.GYM.length === 12 && RQ.GYM.filter((x) => x.level === "hard").length === 3 && RQ.GYM.every((x) => x.kg > 0 && x.inc > 0), "12 gym moves, 3 barbell 도전");
+let gr = RQ.gymRoutine(G, GD);
+ok(gr.id === "A" && gr.items.map((x) => x.id).join() === "legpress,chestpress,latpull,legcurl", "first gym day = routine A");
+ok(RQ.gymSuggest(G, "legpress", GD).kg === 40 && RQ.gymSuggest(G, "legpress", GD).why === "first", "first time: light start weight");
+let gs = RQ.addGymSet(G, "legpress", 40, 12, 60, GD);
+ok(gs.set === 1 && gs.xp === 5 && !gs.exDone && RQ.minutesOn(G, GD) === 1, "one set +5xp, time counts");
+RQ.addGymSet(G, "legpress", 40, 12, 120, GD); gs = RQ.addGymSet(G, "legpress", 40, 12, 120, GD);
+ok(gs.exDone && gs.xp === 15 + 30 && gs.badges[0] === 1000 && RQ.gymRoutine(G, GD).items[0].done, "3rd set finishes the move +10 (and 1.4 tons = first badge)");
+ok(RQ.gymSuggest(G, "legpress", GD).kg === 40, "same day: keep the weight");
+let sg = RQ.gymSuggest(G, "legpress", "2026-12-10");
+ok(sg.kg === 45 && sg.reps === 8 && sg.why === "up", "3x12 -> next time +5kg, 8 reps");
+gs = RQ.addGymSet(G, "legpress", 45, 8, 60, "2026-12-10");
+ok(gs.pr && gs.xp === 25, "heavier than before = personal record +20");
+ok(!RQ.addGymSet(G, "chestpress", 15, 12, 60, "2026-12-10").pr, "first time on a machine is not a record");
+const G2 = RQ.fresh();
+[[40, 12], [40, 10], [40, 9]].forEach(([k, n]) => RQ.addGymSet(G2, "legpress", k, n, 90, GD));
+sg = RQ.gymSuggest(G2, "legpress", "2026-12-10");
+ok(sg.kg === 40 && sg.reps === 12 && sg.why === "same", "not all 12 -> same weight, aim one more rep");
+RQ.rateGym(G2, "legpress", "easy", GD);
+ok(RQ.gymSuggest(G2, "legpress", "2026-12-10").kg === 40, "easy but a set under 10 reps -> stay");
+const G3 = RQ.fresh();
+[[40, 12], [40, 11], [40, 10]].forEach(([k, n]) => RQ.addGymSet(G3, "legpress", k, n, 90, GD));
+ok(RQ.rateGym(G3, "legpress", "easy", GD).kg === 45, "easy with 10+ reps -> +5kg");
+const G4 = RQ.fresh();
+[[40, 8], [40, 6], [40, 5]].forEach(([k, n]) => RQ.addGymSet(G4, "legpress", k, n, 90, GD));
+ok(RQ.rateGym(G4, "legpress", "hard", GD).kg === 35, "hard and under 8 reps -> -5kg");
+// routine clear, rotation, undo
+const R1 = RQ.fresh();
+let last;
+RQ.gymRoutine(R1, GD).items.forEach((it) => { for (let i = 0; i < 3; i++) last = RQ.addGymSet(R1, it.id, 20, 10, 90, GD); });
+ok(last.questClear && RQ.gymCleared(R1, GD) && RQ.week(R1, GD).active === 1, "4 moves x 3 sets = routine clear, day counts");
+ok(RQ.strengthToday(R1, GD).kind === "gym" && RQ.strengthToday(R1, GD).clear && RQ.strengthToday(R1, GD).got === 4, "home ring shows the gym routine");
+ok(RQ.gymRoutine(R1, GD).id === "A" && RQ.gymRoutine(R1, "2026-12-09").id === "B", "next gym day = routine B");
+ok(RQ.undoGymSet(R1, RQ.gymRoutine(R1, GD).items[3].id, GD) && !RQ.gymCleared(R1, GD), "undoing a set takes the clear back");
+ok(RQ.strengthToday(RQ.fresh(), GD).kind === "gym", "gym tab in use -> gym routine ring");
+ok(RQ.strengthToday({ ...RQ.fresh(), smode: "body" }, GD).kind === "body", "bodyweight tab in use -> bodyweight quest ring");
+const R6 = RQ.fresh(); R6.gClears = {}; for (let i = 0; i < 6; i++) R6.gClears["2026-11-0" + (i + 1)] = true;
+ok(RQ.barUnlocked(R6, GD) && RQ.gymRoutine(R6, GD).items.map((x) => x.id).join() === "bbsquat,chestpress,latpull,rdl", "after 6 routines the barbell joins routine A");
+ok(!RQ.gymRoutine(RQ.fresh(), GD).items.some((x) => RQ.GYM_MAP[x.id].level), "beginners never get barbell moves");
+// volume badges
+const V = RQ.fresh();
+gs = RQ.addGymSet(V, "legpress", 100, 10, 60, GD);
+ok(gs.badges.join() === "1000" && RQ.tons(RQ.gymVolume(V)) === "1톤", "1 ton lifted -> badge");
 
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

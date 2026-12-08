@@ -10,45 +10,36 @@ sd = app / "shots"; sd.mkdir(exist_ok=True)
 T = time.strftime("%Y-%m-%d")
 
 def st(**kw):
-    s = {"v": 1, "started": True, "cleared": 4, "skippedWorld1": True, "lastClearDay": None, "repeatIdx": None,
-         "xp": 0, "log": [], "voice": False, "safetyOk": True}
+    s = {"v": 1, "started": True, "cleared": 0, "xp": 0, "log": [], "voice": False, "safetyOk": True,
+         "runTop": 0, "runNext": 0, "mode": "strength", "smode": "gym"}
     s.update(kw); return s
 
-log = [{"day": T, "kind": "stage", "stage": "2-1", "idx": 4, "sec": 1380, "done": True, "xp": 230, "rating": "ok"}]
+def gl(day, gym, kg, reps):
+    return [{"day": day, "kind": "gymset", "gym": gym, "kg": kg, "reps": r, "sec": 120, "done": True, "xp": 5} for r in reps]
+
+Y = "2026-12-05"
+hist = gl(Y, "legpress", 40, [12, 12, 12]) + gl(Y, "chestpress", 15, [12, 10, 9]) + gl(Y, "latpull", 25, [10, 10, 8])
+today_g = gl(T, "legpress", 45, [8, 8])
 STATES = {
     "1_intro": (None, ""),
-    "2_today": (st(), ""),
-    "3_map": (st(cleared=6, xp=520), 'go("map");scrollTo(0,0)'),
-    "4_sheet": (st(cleared=6), 'go("map");openStage(6)'),
-    "5_run": (st(), "startRun(4);R.startAt-=310e3;tick()"),
-    "6_walk": (st(), "startRun(4);R.startAt-=372e3;tick()"),
-    "7_dim": (st(), 'startRun(4);R.startAt-=372e3;tick();document.getElementById("r-dim").click()'),
-    "8_clear": (st(xp=200), "startRun(4);R.startAt-=1381e3;tick()"),
-    "9_rest": (st(cleared=5, lastClearDay=T, xp=260, log=log), ""),
-    "2b_today_low": (st(), 'scrollTo(0,640)'),
-    "11_snack": (st(xp=40, log=[{"day": T, "kind": "snack", "snack": "squat", "n": 10, "full": True, "sec": 30, "done": True, "xp": 10}]), 'go("snack")'),
-    "12_sheet": (st(), 'go("snack");openSnackSheet("squat")'),
-    "13_count": (st(), 'startSnack("squat");SK.startAt-=(3+4*3+0.6)*1000;skTick()'),
-    "14_plank": (st(), 'startSnack("plank");SK.startAt-=(3+12.2)*1000;skTick()'),
-    "15_done": (st(), 'startSnack("squat");SK.startAt-=(3+30.2)*1000;skTick()'),
-    "16_quest": (st(mode="strength"), 'const q=RQ.strengthQuest(S,today());RQ.addSnack(S,q[0].id,q[0].n,20,today());render()'),
-    "17_qclear": (st(xp=100, log=[{"day": "2026-11-01", "kind": "snack", "snack": "squat", "n": 45, "full": True, "sec": 90, "done": True, "xp": 10}]), 'const q=RQ.strengthQuest(S,today());RQ.addSnack(S,q[0].id,q[0].n,20,today());RQ.addSnack(S,q[1].id,q[1].n,20,today());startSnack(q[2].id);SK.startAt-=300e3;skTick()'),
-    "18_badge": (st(xp=100, log=[{"day": "2026-11-01", "kind": "snack", "snack": "squat", "n": 40, "full": True, "sec": 90, "done": True, "xp": 10}]), 'startSnack("squat");SK.startAt-=300e3;skTick()'),
-    "19_logbadges": (st(xp=400, log=[{"day": "2026-11-01", "kind": "snack", "snack": "squat", "n": 120, "full": True, "sec": 300, "done": True, "xp": 10}, {"day": "2026-11-02", "kind": "snack", "snack": "plank", "n": 90, "full": True, "sec": 90, "done": True, "xp": 10}]), 'go("log");scrollTo(0,330)'),
-    "20_ring": (st(mode="strength", log=[{"day": T, "kind": "manual", "sec": 720, "done": True, "xp": 12}]), 'const q=RQ.strengthQuest(S,today());RQ.addSnack(S,q[0].id,q[0].n,20,today());RQ.addSnack(S,q[1].id,q[1].n,20,today());render()'),
-    "21_settings": (st(), 'go("log");scrollTo(0,99999)'),
-    "22_stretch": (st(mode="stretch"), ''),
-    "23_stretch_low": (st(mode="stretch"), 'scrollTo(0,560)'),
-    "23b_bend": (st(), 'startStretch("desk");STR.startAt-=85e3;strTick()'),
-    "23c_twist": (st(), 'startStretch("desk");STR.startAt-=150e3;strTick()'),
-    "23d_hip": (st(), 'startStretch("desk");STR.startAt-=175e3;strTick()'),
-    "24_st_hold": (st(), 'startStretch("afterrun");STR.startAt-=33e3;strTick()'),
-    "25_st_cat": (st(), 'startStretch("desk");STR.startAt-=148e3;strTick()'),
-    "26_st_done": (st(), 'startStretch("bed");STR.startAt-=400e3;strTick()'),
-    "27_strength_list": (st(mode="strength"), 'scrollTo(0,640)'),
-    "28_strength_low": (st(mode="strength"), 'scrollTo(0,99999)'),
-    "29_result": (st(xp=200), 'startRun(4);R.startAt-=1381e3;tick();setTimeout(()=>document.querySelector("#result .modal").scrollTo(0,9999),200)'),
-    "10_log": (st(cleared=7, xp=900, log=log + [{"day": T, "kind": "manual", "sec": 600, "done": True, "xp": 10}]), 'go("log")'),
+    "2_home_gym": (st(xp=320, log=hist), ""),
+    "3_gym_list": (st(log=hist), "scrollTo(0,700)"),
+    "4_gym_list2": (st(log=hist), "scrollTo(0,1500)"),
+    "5_gym_first": (st(), 'startGym("legext")'),
+    "6_gym_up": (st(log=hist), 'startGym("legpress")'),
+    "7_gym_rest": (st(log=hist), 'startGym("chestpress");gySet();G.restEnd=Date.now()+72e3;gyTick()'),
+    "8_gym_done": (st(log=hist + today_g, xp=200), 'startGym("legpress");gySet()'),
+    "9_ring": (st(log=hist + today_g), "render()"),
+    "10_body": (st(smode="body"), ""),
+    "11_cardio": (st(mode="cardio", runTop=2, runNext=2), ""),
+    "12_cardio_low": (st(mode="cardio", runTop=2, runNext=1), "scrollTo(0,9999)"),
+    "13_plan_sheet": (st(mode="cardio", runTop=2, runNext=2), 'openPlan("run:2")'),
+    "14_run": (st(mode="cardio"), 'startRun("run:2");R.startAt-=200e3;tick()'),
+    "15_walk": (st(mode="cardio"), 'startRun("walk:20");R.startAt-=610e3;tick()'),
+    "16_run_clear": (st(mode="cardio", runTop=2, runNext=2, xp=200), 'startRun("run:2");R.startAt-=(24*60+1)*1e3;tick()'),
+    "17_stretch": (st(mode="stretch"), ""),
+    "18_log": (st(xp=900, log=hist + today_g + [{"day": T, "kind": "run", "plan": "run:1", "sec": 1440, "done": True, "xp": 240, "rating": "ok"}], gClears={Y: True}), 'go("log")'),
+    "19_log_badges": (st(xp=900, log=hist + today_g), 'go("log");scrollTo(0,560)'),
 }
 for name, (state, act) in STATES.items():
     # The app's state comes from the page itself (not shared localStorage), so iframes can't race each other.

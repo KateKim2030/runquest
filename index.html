@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F1E4D1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="런퀘스트">
-<title>런퀘스트</title>
+<meta name="apple-mobile-web-app-title" content="헬스퀘스트">
+<title>헬스퀘스트 · 운동 퀘스트</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -311,13 +311,59 @@ nav button.on .ic { opacity: 1; }
 .sk-bar i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 6px; transition: width .25s linear; }
 .sk-sp { flex: 1; }
 .sk-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode b { font-size: 16px; white-space: nowrap; }
+/* strength: gym machines | bodyweight */
+.smodes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); padding: 5px; border-radius: 16px; margin: 0 0 14px; }
+.smodes button { padding: 10px 4px 9px; border-radius: 12px; color: var(--soft); font-size: 17px; }
+.smodes button[aria-pressed="true"] { background: var(--ink); color: var(--bg2); box-shadow: 0 3px 0 var(--run-d); }
+.part { font-family: var(--title); font-size: 20px; margin: 20px 4px 10px; }
+.part small { font-family: var(--fun); font-size: 13px; color: var(--soft); margin-left: 6px; }
+/* running ladder, walks */
+.ladder { display: flex; gap: 5px; margin: 0 0 16px; }
+.ladder button { flex: 1; height: 34px; border-radius: 10px; background: var(--card); font-family: var(--num); font-size: 14px; color: var(--dim); }
+.ladder button.done { background: var(--gold); color: var(--ink); box-shadow: 0 2px 0 var(--gold-d); }
+.ladder button.now { background: var(--ink); color: var(--bg2); box-shadow: 0 2px 0 var(--run-d); }
+.walks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.walks button { background: var(--walk); border-radius: 16px; padding: 10px 4px 8px; box-shadow: 0 4px 0 var(--walk-d); font-size: 15px; color: var(--ink); }
+.walks button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--walk-d); }
+.walks b { font-family: var(--num); font-weight: 400; font-size: 28px; margin-right: 2px; }
+/* gym set screen */
+.gy-pic { position: relative; width: min(52vw, 210px, 26vh); aspect-ratio: 1; margin: 4px auto 0; background: var(--walk); border-radius: 50%; overflow: hidden; flex: none; }
+.gy-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gy-pic svg.off { visibility: hidden; }
+.gy-rest { margin: 4px 0 0; background: var(--ink); color: var(--bg2); border-radius: 24px; padding: 12px 18px 16px; text-align: center; }
+.gy-rest small { font-size: 16px; opacity: .85; }
+.gy-rest b { display: block; font-family: var(--num); font-weight: 400; font-size: clamp(64px, 20vw, 92px); line-height: 1.05; }
+.gy-rest .sk-bar { background: #ffffff33; margin: 8px 0 0; }
+.gy-rest .sk-bar i { background: var(--gold); }
+.gy-info { text-align: center; font-size: 15px; color: var(--soft); margin: 10px 4px 0; line-height: 1.45; }
+.gy-info b { color: var(--hi); font-weight: 400; }
+.gy-sets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 2px; }
+.gy-sets span { background: var(--card); border-radius: 99px; padding: 5px 10px 4px; font-size: 14px; }
+.gy-sets span.on { background: var(--gold); }
+.gy-sets span.nx { background: none; border: 2px dashed var(--edge); color: var(--soft); padding: 3px 9px 2px; }
+.gy-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+.gy-step { background: var(--bg2); border: 2px solid var(--line); border-radius: 18px; padding: 6px 6px 10px; text-align: center; }
+.gy-step > small { font-size: 13px; color: var(--soft); }
+.gy-step div { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin-top: 2px; }
+.gy-step button { width: 42px; height: 42px; border-radius: 50%; background: var(--card); font-family: var(--num); font-size: 26px; line-height: 1; box-shadow: 0 3px 0 var(--edge); flex: none; }
+.gy-step button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.gy-step b { font-family: var(--num); font-weight: 400; font-size: 28px; white-space: nowrap; }
+.gy-step b small { font-family: var(--fun); font-size: 15px; margin-left: 1px; }
+.gy-undo { display: block; margin: 6px auto 0; color: var(--dim); font-size: 14px; padding: 6px; text-decoration: underline; text-underline-offset: 3px; }
+.gy .sk-btns { grid-template-columns: 1fr 2fr; }
+.gy .btn.wide { grid-column: 1 / -1; }
+.gy-sum { text-align: center; font-size: 17px; margin-top: 4px; }
+.pr { display: flex; align-items: center; gap: 8px; justify-content: center; background: var(--ink); color: var(--bg2); border-radius: 16px; padding: 10px 14px; margin: 8px auto 0; font-size: 16px; max-width: 320px; animation: pop .6s cubic-bezier(.3, 1.6, .5, 1); }
+.bests { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 15px; margin-top: 8px; }
+.bests b { font-family: var(--num); font-weight: 400; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="top">
-      <div class="logo">런<b>퀘스트</b><small>RUN QUEST</small></div>
+      <div class="logo">헬스<b>퀘스트</b><small>GYM QUEST</small></div>
       <div class="lv"><div><div class="xpbar"><i id="xpfill"></i></div><div class="xptxt" id="xptxt"></div></div><div class="lvbadge" id="lvbadge"></div></div>
     </div>
   </header>
@@ -325,7 +371,6 @@ nav button.on .ic { opacity: 1; }
 </div>
 <nav>
   <button data-tab="today" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>홈</button>
-  <button data-tab="map"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6l6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 3.5V18M15 6v14.5"/></svg>지도</button>
   <button data-tab="log"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9M3 20.5h18"/></svg>기록</button>
 </nav>
 
@@ -367,22 +412,6 @@ const mins = (sec) => { const m = Math.round(sec / 60); return m + "분"; };
 const strip = (segs) => '<div class="strip">' + segs.map((x) => '<i class="t-' + x[0] + '" style="flex:' + x[1] + '"></i>').join("") + "</div>";
 const LEGEND = '<div class="legend"><span style="--c:var(--warm)">준비·마무리</span><span style="--c:var(--walk)">걷기</span><span style="--c:var(--fast)">빠르게 걷기</span><span style="--c:var(--run)">뛰기</span></div>';
 
-// "준비 걷기 5분 → 뛰기 1분 5번 (사이 걷기 2분) → 마무리 걷기 5분"
-function describe(segs) {
-  const core = segs.slice(1, -1), parts = ["준비 걷기 " + RQ.fmtSay(segs[0][1])];
-  const on = core[0], rest = core[1];
-  const isReps = rest && core.every((x, i) => (i % 2 ? x[0] === rest[0] && x[1] === rest[1] : x[0] === on[0] && x[1] === on[1])) && core.length % 2 === 1;
-  if (isReps) parts.push(RQ.NAMES[on[0]] + " " + RQ.fmtSay(on[1]) + " " + ((core.length + 1) / 2) + "번 (사이마다 " + RQ.NAMES[rest[0]] + " " + RQ.fmtSay(rest[1]) + ")");
-  else core.forEach((x) => parts.push(RQ.NAMES[x[0]] + " " + RQ.fmtSay(x[1])));
-  parts.push("마무리 걷기 " + RQ.fmtSay(segs[segs.length - 1][1]));
-  return parts.join(" → ");
-}
-function stageChips(st) {
-  const r = RQ.runSec(st);
-  return '<div class="chips"><span class="chip">총 <b>' + mins(RQ.totalSec(st)) + '</b></span><span class="chip">' + (r ? '뛰기 <b>' + RQ.fmtSay(r) + "</b>" : "걷기만") +
-    '</span><span class="chip">보상 <b>+' + RQ.xpFor(st) + " XP</b></span></div>";
-}
-
 // ---------------- header ----------------
 function drawHeader() {
   const L = RQ.level(S.xp);
@@ -392,109 +421,241 @@ function drawHeader() {
 }
 
 // ---------------- today ----------------
-// Two goals in one badge: outer ring = minutes moved today, inner ring = today's strength quest (0-3).
-function ringSvg(min, got) {
+// Two goals in one badge: outer ring = minutes moved today, inner ring = today's strength quest (gym routine or bodyweight quest).
+function ringSvg(min, got, of) {
   const arc = (r, w, p, col) => { const c = 2 * Math.PI * r;
     return '<circle cx="58" cy="58" r="' + r + '" fill="none" style="stroke:var(--card)" stroke-width="' + w + '"/>' +
       (p > 0 ? '<circle cx="58" cy="58" r="' + r + '" fill="none" style="stroke:' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (c * Math.min(1, p)).toFixed(1) + " " + c.toFixed(1) + '"/>' : ""); };
-  return '<svg viewBox="0 0 116 116">' + arc(52, 10, min / RQ.GOAL_MIN, min >= RQ.GOAL_MIN ? "var(--gold)" : "var(--ink)") + arc(39, 8, got / 3, got >= 3 ? "var(--gold)" : "var(--hi)") + "</svg>";
+  return '<svg viewBox="0 0 116 116">' + arc(52, 10, min / RQ.GOAL_MIN, min >= RQ.GOAL_MIN ? "var(--gold)" : "var(--ink)") + arc(39, 8, got / of, got >= of ? "var(--gold)" : "var(--hi)") + "</svg>";
 }
 function viewToday() {
-  const t = today(), min = RQ.minutesOn(S, t), wk = RQ.week(S, t), streak = RQ.streakWeeks(S, t), plan = RQ.todayPlan(S, t);
-  const names = ["월", "화", "수", "목", "금", "토", "일"], mode = ["cardio", "strength", "stretch"].includes(S.mode) ? S.mode : "cardio";
+  const t = today(), min = RQ.minutesOn(S, t), wk = RQ.week(S, t), streak = RQ.streakWeeks(S, t);
+  const names = ["월", "화", "수", "목", "금", "토", "일"], mode = ["cardio", "strength", "stretch"].includes(S.mode) ? S.mode : "strength";
   let h = '<div class="modes" role="group" aria-label="운동 종류">' +
-    [["cardio", "유산소", RQART.svg("run")], ["strength", "근력", RQART.ex("squat", 1)], ["stretch", "스트레칭", RQART.st("chest", 0)]].map((m) =>
+    [["strength", "근력", RQART.gym("shoulderpress", 1)], ["cardio", "걷기·달리기", RQART.svg("run")], ["stretch", "스트레칭", RQART.st("chest", 0)]].map((m) =>
       '<button class="mode" data-mode="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '"><span class="mi">' + m[2] + "</span><b>" + m[1] + "</b></button>").join("") + "</div>";
-  const got = RQ.strengthQuest(S, t).filter((it) => it.done).length, both = min >= RQ.GOAL_MIN && got >= 3;
-  h += '<div class="card"><div class="ringrow"><div class="ring">' + ringSvg(min, got) + '<div class="num"><b>' + min + '</b><span>분</span></div></div><div>' +
+  const sq = RQ.strengthToday(S, t), got = sq.clear ? sq.of : sq.got, both = min >= RQ.GOAL_MIN && sq.clear;
+  h += '<div class="card"><div class="ringrow"><div class="ring">' + ringSvg(min, got, sq.of) + '<div class="num"><b>' + min + '</b><span>분</span></div></div><div>' +
     '<div class="eyebrow">TODAY</div>' + (both ? '<div style="font-size:19px;margin-top:2px">오늘 목표 모두 달성! 🎉</div>' :
       '<div class="goal2"><i style="background:var(--ink)"></i>움직임 <b>' + min + "</b>/" + RQ.GOAL_MIN + "분" + (min >= RQ.GOAL_MIN ? " ✓" : "") + "</div>" +
-      '<div class="goal2"><i style="background:var(--hi)"></i>근력 퀘스트 <b>' + got + "</b>/3" + (got >= 3 ? " ✓" : "") + "</div>") +
-    '<div class="weekdots">' + wk.days.map((d, i) => '<i class="' + (d.active ? "on " : "") + (RQ.questCleared(S, d.day) ? "str " : "") + (d.day === t ? "today" : "") + '">' + names[i] + "</i>").join("") + "</div>" +
+      '<div class="goal2"><i style="background:var(--hi)"></i>' + (sq.kind === "gym" ? "헬스 루틴" : "근력 퀘스트") + " <b>" + got + "</b>/" + sq.of + (sq.clear ? " ✓" : "") + "</div>") +
+    '<div class="weekdots">' + wk.days.map((d, i) => '<i class="' + (d.active ? "on " : "") + (RQ.questCleared(S, d.day) || RQ.gymCleared(S, d.day) ? "str " : "") + (d.day === t ? "today" : "") + '">' + names[i] + "</i>").join("") + "</div>" +
     '<div class="streak">이번 주 <b>' + wk.active + "</b>/3일" + (streak ? " · 🔥 <b>" + streak + "주</b> 연속" : "") + "</div></div></div></div>";
-
-  if (mode === "strength") return h + viewSnack();
+  if (mode === "strength") return h + viewStrength();
   if (mode === "stretch") return h + viewStretch();
-  const st = plan.stage;
-  if (plan.kind === "rest") {
-    h += '<div class="card quest rest"><div class="scene night wide">' + RQART.svg("rest") + '</div><div class="eyebrow">QUEST CLEAR</div><h2>오늘 퀘스트 클리어!</h2>' +
-      '<div class="sub">' + esc(plan.last.id) + " 완료. 달리기는 하루 쉬어야 몸이 강해져요.<br>내일 <b style=\"color:var(--ink)\">" + esc(st.id) + " " + esc(st.title) + "</b> 판이 열려요.</div>" +
-      '<div style="height:16px"></div><button class="btn ghost small" data-play="' + plan.last.idx + '">같은 판 한 번 더 (XP만 받기)</button></div>';
-  } else if (plan.kind === "allclear") {
-    h += '<div class="card quest"><div class="scene">' + RQART.svg("cheer") + '</div><div class="eyebrow">ALL CLEAR</div><h2>30분 달리기 정복!</h2><div class="sub">모든 판을 깼어요. 원하는 판을 골라 계속 달려요.</div>' +
-      '<div style="height:16px"></div><button class="btn" data-play="' + st.idx + '">마지막 보스 다시 하기</button></div>';
-  } else {
-    const rep = plan.kind === "repeat";
-    h += '<div class="card quest"><div class="scene">' + RQART.svg(RQ.runSec(st) ? "run" : "fast") + "</div>" +
-      '<div class="eyebrow">' + (rep ? "ONE MORE TIME" : st.boss ? "👑 BOSS STAGE" : "TODAY'S QUEST") + " · WORLD " + st.world + "</div>" +
-      "<h2>" + esc(st.id) + " " + esc(st.title) + "</h2>" +
-      '<div class="sub">' + (rep ? "지난번에 힘들었던 판이에요. 한 번 더 하면 훨씬 쉬워져요." : esc(st.worldName) + " 월드") + "</div>" +
-      stageChips(st) + strip(st.segs) + '<p class="desc">' + esc(describe(st.segs)) + "</p>" +
-      '<button class="btn" data-play="' + st.idx + '">▶ 시작하기</button>' +
-      (rep ? '<button class="link" data-play="' + plan.next.idx + '">그래도 다음 판(' + esc(plan.next.id) + ")으로 갈래요</button>" : "") + "</div>";
-  }
+  return h + viewCardio();
+}
+
+// ---------------- 걷기·달리기 ----------------
+// "준비 걷기 3분 → 뛰기 1분 5번 (사이마다 걷기 2분) → 마무리 걷기 3분"
+function describe(segs) {
+  const core = segs.slice(1, -1), parts = ["준비 걷기 " + RQ.fmtSay(segs[0][1])];
+  const on = core[0], rest = core[1];
+  const isReps = rest && core.every((x, i) => (i % 2 ? x[0] === rest[0] && x[1] === rest[1] : x[0] === on[0] && x[1] === on[1])) && core.length % 2 === 1;
+  if (isReps) parts.push(RQ.NAMES[on[0]] + " " + RQ.fmtSay(on[1]) + " " + ((core.length + 1) / 2) + "번 (사이마다 " + RQ.NAMES[rest[0]] + " " + RQ.fmtSay(rest[1]) + ")");
+  else core.forEach((x) => parts.push(RQ.NAMES[x[0]] + " " + RQ.fmtSay(x[1])));
+  parts.push("마무리 걷기 " + RQ.fmtSay(segs[segs.length - 1][1]));
+  return parts.join(" → ");
+}
+function planChips(p) {
+  const r = RQ.runSec(p);
+  return '<div class="chips"><span class="chip">총 <b>' + mins(RQ.totalSec(p)) + '</b></span><span class="chip">뛰기 <b>' + RQ.fmtSay(r) + '</b></span><span class="chip">보상 <b>+' + p.xp + " XP</b></span></div>";
+}
+const runTop = () => S.runTop || 0;
+function ladderDots(now) {
+  return '<div class="ladder" role="group" aria-label="달리기 단계">' + RQ.LADDER.map((x) =>
+    '<button data-ladder="' + x.idx + '" class="' + (x.idx === now ? "now" : x.idx < runTop() || S.runAll ? "done" : "") + '" aria-label="' + x.lv + '단계">' + (x.idx > runTop() ? "🔒" : x.lv) + "</button>").join("") + "</div>";
+}
+function viewCardio() {
+  const t = today(), top = runTop(), next = Math.min(S.runNext != null ? S.runNext : top, top), p = RQ.planOf("run:" + next), st = RQ.LADDER[next];
+  const rep = next < top;
+  let h = '<div class="card quest"><div class="scene">' + RQART.svg("run") + "</div>" +
+    '<div class="eyebrow">' + (S.runAll ? "ALL CLEAR" : rep ? "ONE MORE TIME" : "TODAY'S RUN") + " · " + st.lv + "/" + RQ.LADDER.length + "단계</div>" +
+    "<h2>달리기 " + esc(st.id) + "<br>" + esc(st.title) + "</h2>" +
+    '<div class="sub">' + (S.runAll ? "20분 이어 달리기까지 성공! 아무 단계나 골라 계속 달려요." : rep ? "지난번에 힘들었던 단계예요. 한 번 더 하면 훨씬 쉬워져요." : "끝까지 하면 바로 다음 단계가 열려요. 언제 뛰고 걸을지 음성이 알려줘요.") + "</div>" +
+    planChips(p) + strip(p.segs) + '<p class="desc">' + esc(describe(p.segs)) + "</p>" + ladderDots(next) +
+    '<button class="btn" data-plan="' + p.key + '">▶ 시작하기</button>' +
+    (rep ? '<button class="link" data-plan="run:' + top + '">그래도 ' + (top + 1) + "단계로 갈래요</button>" : "") + "</div>";
   const hasManual = S.log.some((e) => e.day === t && e.kind === "manual");
-  h += '<div class="card"><div class="eyebrow">WALK</div><div style="font-size:17px;margin:4px 0 12px">앱 없이 걸었나요?</div><div class="manual">' +
-    '<button class="btn green small" id="add10">+10분 기록</button>' + (hasManual ? '<button class="undo" id="undo10">되돌리기</button>' : "") + "</div></div>" +
-    '<button class="link" data-tab2="map">달리기 지도 전체 보기</button>';
+  h += '<div class="card"><div class="eyebrow">WALK</div><h2 style="font-size:25px">걷기</h2><div class="sub">시간을 고르면 음성이 중간과 끝을 알려줘요.</div>' +
+    '<div class="walks">' + RQ.WALKS.map((m) => '<button data-plan="walk:' + m + '"><b>' + m + "</b>분</button>").join("") + "</div>" +
+    '<div class="manual" style="margin-top:16px"><span style="flex:1;font-size:15px;color:var(--soft)">앱 없이 걸었나요?</span><button class="btn green small" style="width:auto;padding:0 16px" id="add10">+10분 기록</button>' +
+    (hasManual ? '<button class="undo" id="undo10">되돌리기</button>' : "") + "</div></div>";
+  return h;
+}
+function openPlan(key) {
+  const p = RQ.planOf(key), st = RQ.LADDER[p.idx], open = p.idx <= runTop();
+  const status = !open ? "잠김 · 앞 단계를 끝내면 열려요" : p.idx < runTop() || S.runAll ? "깬 단계 · 다시 해도 XP를 받아요" : "지금 도전할 단계";
+  $("sheetbox").innerHTML = '<div class="eyebrow">RUN · ' + st.lv + "/" + RQ.LADDER.length + "단계</div><h2>달리기 " + esc(st.id + " " + st.title) + '</h2><div class="sub">' + status + "</div>" +
+    planChips(p) + strip(p.segs) + LEGEND + '<p class="desc">' + esc(describe(p.segs)) + "</p>" +
+    (open ? '<button class="btn" data-plan="' + p.key + '">▶ 시작하기</button>' : '<button class="btn ghost" data-close>닫기</button>');
+  $("sheet").classList.add("show"); armBack();
+}
+
+// ---------------- 근력: 헬스장 기구 | 맨몸 ----------------
+const fmtKg = (kg) => Math.round(kg * 10) / 10 + "kg";
+const md = (day) => +day.split("-")[1] + "/" + +day.split("-")[2];
+function viewStrength() {
+  const sm = S.smode === "body" ? "body" : "gym";
+  return '<div class="smodes" role="group" aria-label="근력 운동 종류">' + [["gym", "헬스장 기구"], ["body", "맨몸 운동"]].map((m) =>
+    '<button data-smode="' + m[0] + '" aria-pressed="' + (sm === m[0]) + '">' + m[1] + "</button>").join("") + "</div>" + (sm === "gym" ? viewGym() : viewSnack());
+}
+function viewGym() {
+  const t = today(), r = RQ.gymRoutine(S, t), clear = RQ.gymCleared(S, t), nc = RQ.gymClears(S, t);
+  const nextId = RQ.GYM_ROUTINES[(nc + 1) % RQ.GYM_ROUTINES.length].id;
+  let h = '<div class="card qcard' + (clear ? " clear" : "") + '"><div class="qhead"><div><div class="eyebrow">' + (clear ? "ROUTINE CLEAR" : "TODAY'S GYM ROUTINE") + " · " + r.id + "</div>" +
+    "<h2>" + (clear ? "헬스 루틴 클리어!" : "오늘의 헬스 루틴 " + r.id) + '</h2></div><div class="qpips">' + r.items.map((it) => '<i class="' + (it.done ? "on" : "") + '"></i>').join("") + "</div></div>" +
+    r.items.map((it) => {
+      const x = RQ.GYM_MAP[it.id], g = RQ.gymSuggest(S, it.id, t);
+      return '<div class="qrow' + (it.done ? " done" : "") + '"><span class="mi">' + RQART.gym(it.id, 1) + '</span><span class="nm">' + esc(x.name) +
+        "<small>" + fmtKg(g.kg) + " × " + g.reps + "회 · " + Math.min(it.sets, RQ.GYM_SETS) + "/" + RQ.GYM_SETS + "세트</small></span>" +
+        (it.done ? '<span class="ok">✓</span>' : '<button class="go" data-gymgo="' + it.id + '">시작</button>') + "</div>";
+    }).join("") +
+    '<div class="qnote">' + (clear ? "다음 헬스 가는 날엔 " + nextId + " 루틴이 나와요." : "4가지를 " + RQ.GYM_SETS + "세트씩 하면 보너스 +" + RQ.QUEST_XP + " XP · 다 하면 다음엔 " + nextId + " 루틴") +
+    (RQ.barUnlocked(S, t) ? "" : "<br>루틴을 " + RQ.BAR_AFTER + "번 끝내면 바벨 운동도 루틴에 나와요 (" + nc + "/" + RQ.BAR_AFTER + ")") + "</div></div>";
+  h += '<div class="sub" style="margin:0 4px 4px">처음 쓰는 기구는 가벼운 무게로 자세부터. 무게와 횟수를 적으면 다음에 올릴 무게를 알려줘요.</div>';
+  RQ.GYM_PARTS.forEach(([part, label]) => {
+    h += '<div class="part">' + label + (part === "bar" ? "<small>익숙해진 뒤에</small>" : "") + '</div><div class="snack-grid">' + RQ.GYM.filter((x) => x.part === part).map((x) => {
+      const c = RQ.gymSets(S, x.id, t).length, best = RQ.gymBest(S, x.id);
+      return '<button class="sn" data-gymgo="' + x.id + '"><div class="pic">' + RQART.gym(x.id, 1) + "</div>" + (c ? '<span class="cnt">✓ ' + c + "</span>" : "") + (x.level ? '<span class="tag">도전</span>' : "") +
+        "<b>" + esc(x.name) + "</b><small>" + (best != null ? "최고 " + fmtKg(best) : fmtKg(x.kg) + "부터") + "</small></button>";
+    }).join("") + "</div>";
+  });
   return h;
 }
 
-// ---------------- map ----------------
-const XS = [24, 50, 76, 50];
-function viewMap() {
-  const t = today();
-  let y = 0, nodes = "", lines = [], bans = "", prev = null;
-  RQ.WORLDS.forEach((w, wi) => {
-    const done = RQ.STAGES.filter((s) => s.world === w.n && s.idx < S.cleared).length;
-    const skip = w.n === 1 && S.skippedWorld1;
-    bans += '<div class="world-ban" style="top:' + y + 'px"><span class="em">' + w.n + "</span><div><b>WORLD " + w.n + " · " + esc(w.name) + "</b><small>" +
-      (skip ? "1분 달리기가 돼서 건너뛰었어요" : ["가볍게 걷기부터", "1분씩 뛰고 걷기", "뛰는 시간 늘리기", "10분 넘게 뛰기", "쉬지 않고 뛰기", "마지막 30분 도전"][wi]) + '</small></div><span class="cnt">' + done + "/4</span></div>";
-    y += 92;
-    RQ.STAGES.filter((s) => s.world === w.n).forEach((s, i) => {
-      const ns = RQ.nodeState(S, s.idx, t), x = XS[i], cy = y + 34;
-      const icon = ns === "done" ? (s.boss ? "👑" : "★") : ns === "today" ? (s.boss ? "👑" : "GO") : ns === "tomorrow" ? "🌙" : s.boss ? "👑" : "🔒";
-      const lab = ns === "tomorrow" ? "내일 열림" : s.boss ? "보스" : s.short;
-      nodes += '<button class="node ' + ns + (s.boss ? " boss" : "") + '" style="left:' + x + "%;top:" + y + 'px" data-stage="' + s.idx + '" ' + (ns === "today" ? 'id="nownode"' : "") +
-        '><div class="dot">' + icon + '</div><div class="lab">' + esc(lab) + "</div></button>";
-      if (prev) lines.push([prev[0], prev[1], x, cy, s.idx <= S.cleared]);
-      prev = [x, cy];
-      y += 100;
-    });
-    prev = null; // no line across world banners
-    y += 6;
-  });
-  const svg = '<svg>' + lines.map((l) => '<line x1="' + l[0] + '%" y1="' + l[1] + '" x2="' + l[2] + '%" y2="' + l[3] + '" style="stroke:' + (l[4] ? "var(--gold)" : "var(--line)") + '" stroke-width="6" stroke-dasharray="' + (l[4] ? "0" : "2 12") + '" stroke-linecap="round"/>').join("") + "</svg>";
-  return '<div class="map" style="height:' + y + 'px">' + svg + bans + nodes + "</div>";
+// ---------------- gym set screen ----------------
+// G = { id, kg, reps, sg, restEnd, said, t0, gain, done } — sets are saved the moment "세트 끝" is pressed.
+let G = null, gyTimer = null;
+function startGym(id) {
+  if (R || SK || STR) return;
+  audioInit(); closeAll(); clearInterval(gyTimer);
+  const sg = RQ.gymSuggest(S, id, today());
+  G = { id, kg: sg.kg, reps: sg.reps, sg, restEnd: 0, said: {}, t0: Date.now(), gain: { xp: 0, pr: 0, badges: [], questClear: false, levelUp: false }, done: false };
+  $("snack").classList.add("show"); document.body.style.overflow = "hidden"; armBack();
+  gyDraw(); gyTimer = setInterval(gyTick, 250);
 }
-function openStage(idx) {
-  const st = RQ.STAGES[idx], ns = RQ.nodeState(S, idx, today());
-  const status = { done: "클리어한 판 · 다시 하면 XP를 받아요", today: "오늘 도전할 판", tomorrow: "내일 열려요 · 오늘은 쉬는 날", lock: "잠김 · 앞 판을 깨면 열려요" }[ns];
-  let h = '<div class="eyebrow">WORLD ' + st.world + " · " + esc(st.worldName) + "</div><h2>" + (st.boss ? "👑 " : "") + esc(st.id) + " " + esc(st.title) + '</h2><div class="sub">' + status + "</div>" +
-    stageChips(st) + strip(st.segs) + LEGEND + '<p class="desc">' + esc(describe(st.segs)) + "</p>";
-  h += RQ.canPlay(S, idx, today()) ? '<button class="btn" data-play="' + idx + '">▶ 시작하기</button>' : '<button class="btn ghost" data-close>닫기</button>';
-  $("sheetbox").innerHTML = h;
-  $("sheet").classList.add("show"); armBack();
+function setsText(sets) {
+  if (!sets.length) return "";
+  return sets.every((x) => x.kg === sets[0].kg) ? fmtKg(sets[0].kg) + " × " + sets.map((x) => x.reps).join(" · ") + "회" : sets.map((x) => fmtKg(x.kg) + "×" + x.reps).join(" · ");
 }
+function gyHint() {
+  const sg = G.sg, x = RQ.GYM_MAP[G.id];
+  if (sg.why === "first") return esc(x.tip) + "<br><b>처음이면 12회가 여유 있는 무게로 시작해요.</b>";
+  const last = sg.last ? "지난번(" + md(sg.last.day) + ") " + setsText(sg.last.sets) : "";
+  if (sg.why === "up") return last + "<br><b>다 해냈어요! 오늘은 " + fmtKg(sg.kg) + "로 올려 봐요.</b>";
+  if (sg.why === "down") return last + "<br><b>지난번에 힘들었죠. " + fmtKg(sg.kg) + "로 자세부터 다시 잡아요.</b>";
+  if (sg.why === "same") return last + "<br>같은 무게로 한 개씩 더. 3세트 모두 " + RQ.GYM_HI + "회면 무게를 올려요.";
+  return esc(x.tip);
+}
+function gyDraw() {
+  if (!G) return;
+  const x = RQ.GYM_MAP[G.id], sets = RQ.gymSets(S, G.id, today()), resting = G.restEnd > Date.now(), n = sets.length + 1;
+  $("skbox").className = "sk gy";
+  $("skbox").innerHTML = '<div class="sk-top"><b style="font-weight:400">' + esc(x.name) + '</b><button id="gy-end">끝내기</button></div>' +
+    (resting ? '<div class="gy-rest"><small>쉬는 시간 · 다음은 ' + n + '세트</small><b id="gy-clock"></b><div class="sk-bar"><i id="gy-bar"></i></div></div>'
+      : '<div class="gy-pic">' + RQART.gym(G.id, 0).replace("<svg", '<svg id="gy-a"') + RQART.gym(G.id, 1).replace("<svg", '<svg id="gy-b" class="off"') + "</div>") +
+    '<div class="gy-info">' + gyHint() + "</div>" +
+    '<div class="gy-sets">' + sets.map((e, i) => '<span class="on">' + (i + 1) + "세트 " + fmtKg(e.kg) + "×" + e.reps + "</span>").join("") +
+      '<span class="nx">' + n + "세트" + (n > RQ.GYM_SETS ? " (추가)" : "") + "</span></div>" +
+    '<div class="sk-sp"></div>' +
+    '<div class="gy-steps"><div class="gy-step"><small>무게</small><div><button data-gkg="-1" aria-label="무게 줄이기">−</button><b>' + (Math.round(G.kg * 10) / 10) + '<small>kg</small></b><button data-gkg="1" aria-label="무게 늘리기">+</button></div></div>' +
+    '<div class="gy-step"><small>횟수</small><div><button data-grep="-1" aria-label="횟수 줄이기">−</button><b>' + G.reps + '<small>회</small></b><button data-grep="1" aria-label="횟수 늘리기">+</button></div></div></div>' +
+    '<div class="sk-btns">' + (resting ? '<button class="btn ghost" id="gy-plus">+30초</button><button class="btn" id="gy-skip">바로 ' + n + "세트 시작</button>"
+      : '<button class="btn wide" id="gy-set">✓ ' + n + "세트 끝 (" + (Math.round(G.kg * 10) / 10) + "kg × " + G.reps + "회)</button>") + "</div>" +
+    (sets.length ? '<button class="gy-undo" id="gy-undo">방금 세트 지우기</button>' : "");
+  gyTick();
+}
+function gyTick() {
+  if (!G || G.done) return;
+  const now = Date.now();
+  if (G.restEnd) {
+    const left = (G.restEnd - now) / 1000;
+    if (left <= 0) {
+      G.restEnd = 0; say("쉬는 시간 끝. 다음 세트 준비!"); beep(880, .2); setTimeout(() => beep(1047, .25), 220); buzz([300, 120, 300]);
+      return gyDraw();
+    }
+    if (left <= 10 && left > 9) { if (!G.said.t10) { G.said.t10 = 1; say("10초 남았어요."); } }
+    if (left <= 3) { const c = Math.ceil(left); if (!G.said["c" + c]) { G.said["c" + c] = 1; beep(620, .08); } }
+    if ($("gy-clock")) { $("gy-clock").textContent = RQ.clock(left); $("gy-bar").style.width = Math.max(0, 100 - (left / G.restLen) * 100).toFixed(1) + "%"; }
+  } else if ($("gy-a")) {
+    const f = Math.floor(now / 1200) % 2;
+    $("gy-a").classList.toggle("off", f === 1); $("gy-b").classList.toggle("off", f !== 1);
+  }
+}
+function gySet() {
+  if (!G) return;
+  const sec = Math.max(30, Math.min(240, (Date.now() - G.t0) / 1000));
+  const out = RQ.addGymSet(S, G.id, G.kg, G.reps, sec, today()); persist();
+  G.t0 = Date.now();
+  G.gain.xp += out.xp; if (out.pr) G.gain.pr = G.kg; G.gain.badges.push(...out.badges);
+  G.gain.questClear = G.gain.questClear || out.questClear; G.gain.levelUp = G.gain.levelUp || out.levelUp;
+  buzz(60); beep(784, .12);
+  if (out.questClear || out.set === RQ.GYM_SETS) return gyDone();
+  G.restLen = RQ.REST_SEC; G.restEnd = Date.now() + RQ.REST_SEC * 1000; G.said = {};
+  say((out.pr ? "최고 기록! " : "") + out.set + "세트 끝. 1분 30초 쉬어요.");
+  wake(); drawHeader(); gyDraw();
+}
+function gyDone() {
+  const x = RQ.GYM_MAP[G.id], t = today(), sets = RQ.gymSets(S, G.id, t), gn = G.gain;
+  G.done = true; G.restEnd = 0; unwake();
+  const r = RQ.gymRoutine(S, t), nx = r.items.find((it) => !it.done);
+  say(gn.questClear ? "헬스 루틴 클리어! 정말 잘했어요." : x.name + " " + sets.length + "세트 완료!", true);
+  if (gn.questClear) { buzz(BUZZ.done); beep(784, .15); setTimeout(() => beep(1047, .3), 170); }
+  drawHeader();
+  $("skbox").className = "sk sk-done gy";
+  $("skbox").innerHTML = '<div class="sk-sp"></div><div class="burst">' + RQART.svg("cheer") + "</div>" +
+    '<div class="clear-title" style="font-size:31px">' + (gn.questClear ? "헬스 루틴 클리어!" : esc(x.name) + " " + sets.length + "세트 완료!") + "</div>" +
+    '<div class="gy-sum">' + esc(x.name) + " · " + setsText(sets) + "</div>" +
+    '<div class="gain">' + (gn.xp ? "+" + gn.xp + " XP" : "") + (gn.levelUp ? "<small>🎉 레벨 업! 이제 Lv." + RQ.level(S.xp).lv + "</small>" : "") +
+      (gn.questClear ? "<small>오늘의 헬스 루틴 " + r.id + " 완료 · 보너스 +" + RQ.QUEST_XP + "</small>" : "") + "</div>" +
+    (gn.pr ? '<div class="pr">🏆 최고 기록 ' + fmtKg(gn.pr) + "!</div>" : "") +
+    gn.badges.map((b) => '<div class="badge-new"><span class="medal on">★</span>새 배지 · 누적 ' + RQ.tons(b) + " 들어 올림</div>").join("") +
+    '<div class="rate-q">오늘 이 운동 어땠어요?</div><div class="rate">' +
+    '<button data-grate="easy"><span>😎</span>쉬웠다</button><button data-grate="ok"><span>🙂</span>적당했다</button><button data-grate="hard"><span>🥵</span>힘들었다</button></div><div class="hint" id="grhint"></div>' +
+    (gn.questClear ? '<button class="btn green" data-stretchgo="afterrun" style="margin-bottom:12px">운동 후 스트레칭 3분</button>' : "") +
+    '<div class="sk-sp"></div><div class="sk-btns"><button class="btn ghost" id="gy-more">한 세트 더</button>' +
+    (nx ? '<button class="btn" data-gymgo="' + nx.id + '">다음: ' + esc(RQ.GYM_MAP[nx.id].short || RQ.GYM_MAP[nx.id].name) + "</button>" : '<button class="btn" id="sk-close">닫기</button>') + "</div>";
+}
+function gyEnd() {
+  if (!G) return;
+  if (!G.done && RQ.gymSets(S, G.id, today()).length && G.gain.xp) { clearInterval(gyTimer); return gyDone(); }
+  gyClose();
+}
+function gyClose() { clearInterval(gyTimer); gyTimer = null; G = null; unwake(); closeSnack(); }
 
 // ---------------- log ----------------
 function viewLog() {
   const t = today(), wk = RQ.week(S, t);
   const days = new Set(S.log.filter((e) => e.sec >= 300).map((e) => e.day)).size;
   const total = Math.floor(S.log.reduce((a, e) => a + e.sec, 0) / 60);
-  const cleared = S.cleared - (S.skippedWorld1 ? 4 : 0);
+  const runs = S.runAll ? RQ.LADDER.length : runTop();
   const max = Math.max(RQ.GOAL_MIN * 1.5, ...wk.days.map((d) => d.min));
   const names = ["월", "화", "수", "목", "금", "토", "일"];
-  let h = '<div class="tiles"><div class="tile"><span>깬 판</span><b>' + cleared + "<small>/ " + (RQ.STAGES.length - (S.skippedWorld1 ? 4 : 0)) + '</small></b></div>' +
+  let h = '<div class="tiles"><div class="tile"><span>들어 올린 무게</span><b>' + RQ.tons(RQ.gymVolume(S)).replace(/(톤|kg)$/, "<small>$1</small>") + '</b></div><div class="tile"><span>헬스 루틴</span><b>' + RQ.gymClears(S) + '<small>번 클리어</small></b></div>' +
+    '<div class="tile"><span>달리기</span><b>' + runs + "<small>/ " + RQ.LADDER.length + '단계</small></b></div>' +
     '<div class="tile"><span>운동한 날</span><b>' + days + '<small>일</small></b></div><div class="tile"><span>총 운동 시간</span><b>' + (total >= 60 ? Math.floor(total / 60) + "<small>시간</small> " + (total % 60) : total) + '<small>분</small></b></div>' +
     '<div class="tile"><span>주 3회 연속</span><b>' + RQ.streakWeeks(S, t) + "<small>주</small></b></div></div>";
   h += '<div class="card"><div class="eyebrow">THIS WEEK</div><div style="font-size:17px;margin-top:4px">이번 주 ' + wk.days.reduce((a, d) => a + d.min, 0) + "분 · 점선은 하루 목표 " + RQ.GOAL_MIN + "분</div>" +
     '<div class="bars"><div class="goal" style="bottom:' + ((RQ.GOAL_MIN / max) * 128 + 22) + 'px"></div>' +
     wk.days.map((d, i) => '<div class="col' + (d.min ? "" : " zero") + (d.day === t ? " today" : "") + '"><small>' + (d.min || "") + '</small><i style="height:' + Math.round((d.min / max) * 128) + 'px"></i><em>' + names[i] + "</em></div>").join("") + "</div></div>";
-  const recent = S.log.slice(-15).reverse();
+  // the latest 15 records; sets of one machine on one day are shown as one line
+  const recent = [];
+  for (let i = S.log.length - 1; i >= 0 && recent.length < 15; i--) {
+    const e = S.log[i], prev = recent[recent.length - 1];
+    if (e.kind === "gymset" && prev && prev.kind === "gymset" && prev.gym === e.gym && prev.day === e.day) prev.sets.unshift(e);
+    else recent.push(e.kind === "gymset" ? { ...e, sets: [e] } : e);
+  }
   const rateIc = { easy: "😎", ok: "🙂", hard: "🥵" };
   const nb = RQ.allBadges(S);
-  h += '<div class="card"><div class="eyebrow">BADGES</div><div style="font-size:17px;margin:4px 0 4px">모은 배지 ' + nb + "개</div>" + RQ.SNACKS.map((x) => {
+  const vol = RQ.gymVolume(S), vNext = RQ.VOL_STEPS.find((v) => vol < v), vPrev = [...RQ.VOL_STEPS].reverse().find((v) => vol >= v) || 0;
+  const vb = RQ.VOL_STEPS.filter((v) => vol >= v).length, bests = RQ.GYM.map((x) => [x, RQ.gymBest(S, x.id)]).filter((b) => b[1] != null);
+  h += '<div class="card"><div class="eyebrow">BADGES</div><div style="font-size:17px;margin:4px 0 4px">모은 배지 ' + (nb + vb) + "개</div>" +
+    '<div class="brow"><div class="bt"><span>헬스 · 누적 무게</span><small>' + RQ.tons(vol) + (vNext ? " · 다음 배지까지 " + RQ.tons(vNext - vol) : " · 모두 모았어요!") + "</small></div>" +
+    '<div class="medals">' + RQ.VOL_STEPS.map((v) => '<span class="medal' + (vol >= v ? " on" : "") + '">' + (vol >= v ? "★" : v / 1000 + "t") + "</span>").join("") + "</div>" +
+    '<div class="bbar"><i style="width:' + (vNext ? Math.round(((vol - vPrev) / (vNext - vPrev)) * 100) : 100) + '%"></i></div>' +
+    (bests.length ? '<div class="bests">' + bests.map(([x, b]) => "<span>🏆 " + esc(x.name) + "</span><b>" + fmtKg(b) + "</b>").join("") + "</div>" : "") + "</div>" +
+    RQ.SNACKS.map((x) => {
     const b = RQ.badgesFor(S, x.id), steps = RQ.BADGE_STEPS[x.kind], unit = x.kind === "time" ? "" : "개";
     const fmt = (v) => (x.kind === "time" ? (v >= 60 ? v / 60 + "분" : v + "초") : v.toLocaleString("ko-KR") + unit);
     const prevStep = b.earned.length ? b.earned[b.earned.length - 1] : 0;
@@ -506,10 +667,13 @@ function viewLog() {
   h += '<div class="card"><div class="eyebrow">RECORDS</div>' + (recent.length ? recent.map((e) => {
     const [, m, d] = e.day.split("-");
     if (e.kind === "stretch") return '<div class="rec"><span class="when">' + +e.day.split("-")[1] + "/" + +e.day.split("-")[2] + '</span><span class="what">' + (e.done ? "◆ " : "◇ ") + "스트레칭 · " + esc((RQ.ROUTINE[e.routine] || {}).name || "") + '</span><span class="t">' + (e.sec < 60 ? e.sec + "초" : Math.round(e.sec / 60) + "분") + "</span></div>";
+    if (e.kind === "gymset") return '<div class="rec"><span class="when">' + md(e.day) + '</span><span class="what">🏋 ' + esc(RQ.GYM_MAP[e.gym].name) + " " + setsText(e.sets) + '</span><span class="t">' + e.sets.length + "세트</span></div>";
+    if (e.kind === "run" || e.kind === "walk") { const pp = RQ.planOf(e.plan);
+      return '<div class="rec"><span class="when">' + md(e.day) + '</span><span class="what">' + (e.kind === "walk" ? (e.done ? "🚶 " : "⏸ ") + pp.title : (e.done ? "★ 달리기 " : "⏸ 달리기 ") + pp.short + (e.done ? " 클리어" : " 중간에 멈춤")) + " " + (rateIc[e.rating] || "") + '</span><span class="t">' + Math.round(e.sec / 60) + "분</span></div>"; }
     if (e.kind === "snack") return '<div class="rec"><span class="when">' + +e.day.split("-")[1] + "/" + +e.day.split("-")[2] + '</span><span class="what">' + (e.xp ? "◆ " : "◇ ") + "틈새 · " + esc(RQ.snackLabel(e.snack, e.n)) + '</span><span class="t">' + (e.sec < 60 ? e.sec + "초" : Math.round(e.sec / 60) + "분") + "</span></div>";
-    const what = e.kind === "manual" ? "🚶 직접 기록" : (e.done ? "★ " : "⏸ ") + esc(e.stage) + (e.done ? " 클리어" : " 중간에 멈춤");
+    const what = e.kind === "manual" ? "🚶 직접 기록" : (e.done ? "★ " : "⏸ ") + "달리기 " + esc(e.stage) + (e.done ? " 클리어" : " 중간에 멈춤");
     return '<div class="rec"><span class="when">' + +m + "/" + +d + '</span><span class="what">' + what + " " + (rateIc[e.rating] || "") + '</span><span class="t">' + Math.round(e.sec / 60) + "분</span></div>";
-  }).join("") : '<div class="empty">아직 기록이 없어요. 첫 판을 시작해 볼까요?</div>') + "</div>";
+  }).join("") : '<div class="empty">아직 기록이 없어요. 오늘의 헬스 루틴부터 시작해 볼까요?</div>') + "</div>";
   h += '<div class="card"><div class="eyebrow">SETTINGS</div><div class="row"><span>음성 안내</span><button class="toggle' + (S.voice ? " on" : "") + '" id="voiceT" aria-label="음성 안내"></button></div>' +
     '<div class="row"><span>소리·진동 테스트</span><button class="btn ghost small" style="width:auto;padding:0 16px" id="testSnd">들어보기</button></div>' +
     '<div class="row"><span>기록 백업<small style="display:block;color:var(--soft);font-size:13px">폰을 바꾸거나 크롬 데이터를 지우기 전에 저장해 두세요</small></span><button class="btn ghost small" style="width:auto;padding:0 16px;flex:none" id="exportBtn">파일로 저장</button></div>' +
@@ -561,7 +725,7 @@ let SK = null, skTimer = null;
 const READY = 3;
 const skEl = () => ((SK.pausedAt || Date.now()) - SK.startAt - SK.pausedMs) / 1000 - READY;
 function startSnack(id) {
-  if (R || STR) return;
+  if (R || STR || G) return;
   audioInit(); closeAll();
   $("skbox").className = "sk";
   const x = RQ.SNACK[id];
@@ -664,7 +828,7 @@ function viewStretch() {
 let STR = null, strTimer = null;
 const strEl = () => ((STR.pausedAt || Date.now()) - STR.startAt - STR.pausedMs) / 1000;
 function startStretch(rid) {
-  if (R || SK) return;
+  if (R || SK || G) return;
   audioInit(); closeAll(); $("result").classList.remove("show"); R_res = null;
   const steps = RQ.routineSteps(rid);
   STR = { rid, steps, total: RQ.routineTotal(steps), startAt: Date.now(), pausedMs: 0, pausedAt: 0, said: {}, shown: "", skip: 0 };
@@ -734,24 +898,24 @@ function strFinish(complete) {
 // ---------------- render ----------------
 function render() {
   drawHeader();
-  $("view").innerHTML = tab === "today" ? viewToday() : tab === "map" ? viewMap() : tab === "snack" ? viewSnack() : viewLog();
+  $("view").innerHTML = tab === "today" ? viewToday() : viewLog();
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
 }
 function go(t) {
   if (t === "snack") { S.mode = "strength"; t = "today"; }
+  if (t === "map") { S.mode = "cardio"; t = "today"; }
   tab = t; render(); if (t !== "today") armBack();
-  if (t === "map") { const n = $("nownode"); scrollTo(0, n ? n.getBoundingClientRect().top + scrollY - 220 : 0); } else scrollTo(0, 0);
+  scrollTo(0, 0);
 }
 
 // ---------------- dialogs ----------------
 function dialog(html) { $("dialogbox").innerHTML = html; $("dialog").classList.add("show"); armBack(); }
 const closeAll = () => ["sheet", "dialog"].forEach((id) => $(id).classList.remove("show"));
 function intro() {
-  dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">런퀘스트에 어서 오세요</h2>' +
-    "<p>판을 하나씩 깨면서 <b style=\"color:var(--ink)\">30분 쉬지 않고 달리기</b>까지 가는 게임이에요. 음성이 언제 뛰고 언제 걸을지 알려줘요.</p>" +
-    '<p class="warn">⚠️ 무릎·허리·심장에 문제가 있으면 의사와 먼저 상담하세요. 뛰다가 아프거나 어지러우면 바로 멈추고 걸으세요.</p>' +
-    "<p>어디서부터 시작할까요?</p>" +
-    '<button class="btn" id="fromW2">월드 2부터 (1분은 뛸 수 있어요)</button><button class="btn ghost" id="fromW1">월드 1 걷기부터</button>');
+  dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">헬스퀘스트에 어서 오세요</h2>' +
+    "<p>헬스장 기구, 맨몸 근력, 걷기·달리기, 스트레칭을 <b style=\"color:var(--ink)\">퀘스트처럼 하나씩 깨는</b> 운동 앱이에요. 기구 무게와 횟수를 적으면 다음에 올릴 무게를 알려줘요.</p>" +
+    '<p class="warn">⚠️ 무릎·허리·심장에 문제가 있으면 의사와 먼저 상담하세요. 처음 쓰는 기구는 가벼운 무게로 자세부터 익히고, 아프거나 어지러우면 바로 멈추세요.</p>' +
+    '<button class="btn" id="startBtn">시작하기</button>');
 }
 
 // ---------------- sound / voice / vibration ----------------
@@ -782,22 +946,23 @@ let lock = null;
 async function wake() { try { if ("wakeLock" in navigator && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch (e) {} }
 function unwake() { try { lock && lock.release(); } catch (e) {} lock = null; }
 
-// ---------------- run engine ----------------
-// R = { idx, startAt, pausedMs, pausedAt, seen, said } — saved so a reload mid-run can resume.
+// ---------------- run / walk engine ----------------
+// R = { key, startAt, pausedMs, pausedAt, seen, said } — saved so a reload mid-run can resume. key: "run:3" | "walk:20"
 let R = null, timer = null;
 const RUNKEY = "runquest-run";
 const saveRun = () => { try { R ? localStorage.setItem(RUNKEY, JSON.stringify(R)) : localStorage.removeItem(RUNKEY); } catch (e) {} };
 const elapsed = () => ((R.pausedAt || Date.now()) - R.startAt - R.pausedMs) / 1000;
 
-function startRun(idx) {
+function startRun(key) {
+  if (SK || STR || G) return;
   audioInit(); closeAll();
-  R = { idx, startAt: Date.now(), pausedMs: 0, pausedAt: 0, seen: -1, said: {} };
+  R = { key: RQ.planOf(key).key, startAt: Date.now(), pausedMs: 0, pausedAt: 0, seen: -1, said: {} };
   saveRun(); openRun();
 }
 function openRun() {
-  const st = RQ.STAGES[R.idx];
-  $("r-stage").textContent = (st.boss ? "👑 " : "") + st.id + " " + st.title;
-  $("r-prog").innerHTML = st.segs.map((x) => '<i style="flex:' + x[1] + '"></i>').join("") + '<span class="me" id="r-me"></span>';
+  const p = RQ.planOf(R.key);
+  $("r-stage").textContent = p.title;
+  $("r-prog").innerHTML = p.segs.map((x) => '<i style="flex:' + x[1] + '"></i>').join("") + '<span class="me" id="r-me"></span>';
   $("run").classList.add("show"); $("dimmer").classList.remove("show");
   document.body.style.overflow = "hidden"; armBack();
   wake(); clearInterval(timer); timer = setInterval(tick, 250); tick();
@@ -805,22 +970,23 @@ function openRun() {
 function tick() {
   if (!R) return;
   if (!R.pausedAt && Date.now() - (R.beat || 0) > 5000) { R.beat = Date.now(); saveRun(); }
-  const st = RQ.STAGES[R.idx], segs = st.segs, el = elapsed(), pos = RQ.segmentAt(segs, el), total = RQ.totalSec(st);
+  const p = RQ.planOf(R.key), segs = p.segs, el = elapsed(), pos = RQ.segmentAt(segs, el), total = RQ.totalSec(p), walkPlan = p.kind === "walk";
   if (pos.done) return complete(true);
   const k = pos.type, rn = RQ.runNo(segs, pos.i);
   if (pos.i !== R.seen) {
     const jumped = R.seen >= 0 && pos.i > R.seen + 1;      // screen was off for a whole segment
     const late = pos.into > 4;                               // came back mid-segment
     R.seen = pos.i; saveRun();
-    say(late || jumped ? "지금은 " + RQ.NAMES[k] + ". " + RQ.fmtSay(Math.ceil(pos.left)) + " 남았어요." : RQ.announce(segs, pos.i));
+    say(late || jumped ? "지금은 " + RQ.NAMES[k] + ". " + RQ.fmtSay(Math.ceil(pos.left)) + " 남았어요." : walkPlan ? p.title + ". 편하게 시작해요." : RQ.announce(segs, pos.i));
     buzz(BUZZ[k]); if (!late) beep(k === "run" ? 988 : 660, 0.25);
   }
-  // halfway cue on longer runs, 3-2-1 beeps before every switch
+  // halfway cue on longer runs and on walks, 3-2-1 beeps before every switch
   const hk = "h" + pos.i;
-  if (k === "run" && pos.len >= 120 && pos.into >= pos.len / 2 && !R.said[hk]) { R.said[hk] = 1; if (pos.into - pos.len / 2 < 5) say("절반 지났어요. 좋아요!"); }
+  if ((k === "run" && pos.len >= 120 || walkPlan) && pos.into >= pos.len / 2 && !R.said[hk]) { R.said[hk] = 1; if (pos.into - pos.len / 2 < 5) say(walkPlan ? "절반 왔어요. 잘하고 있어요!" : "절반 지났어요. 좋아요!"); }
   const s = Math.ceil(pos.left);
   if (s <= 3 && s >= 1 && !R.pausedAt && !R.said[pos.i + "-" + s] && !document.hidden) { R.said[pos.i + "-" + s] = 1; beep(s === 1 ? 880 : 520, 0.12); }
   if (k === "run" && pos.len >= 60 && s === 10 && !R.said["t" + pos.i] && !R.pausedAt) { R.said["t" + pos.i] = 1; say("10초 남았어요."); }
+  if (walkPlan && s === 60 && !R.said.m1 && !R.pausedAt) { R.said.m1 = 1; say("1분 남았어요."); }
 
   const run = $("run");
   run.className = "ov show k-" + k + (R.pausedAt ? " paused" : "");
@@ -832,9 +998,9 @@ function tick() {
   }
   const kind = R.pausedAt ? "잠깐 멈춤" : RQ.NAMES[k];
   $("r-kind").textContent = kind; $("d-kind").textContent = kind;
-  $("r-count").textContent = k === "run" && rn.all > 1 ? rn.all + "번 중 " + rn.n + "번째" + (rn.n === rn.all ? " · 마지막!" : "") : k === "warm" ? "몸 풀기" : k === "cool" ? "거의 다 왔어요" : "";
+  $("r-count").textContent = walkPlan ? "목표 " + p.title : k === "run" && rn.all > 1 ? rn.all + "번 중 " + rn.n + "번째" + (rn.n === rn.all ? " · 마지막!" : "") : k === "warm" ? "몸 풀기" : k === "cool" ? "거의 다 왔어요" : "";
   $("r-clock").textContent = RQ.clock(pos.left); $("d-clock").textContent = RQ.clock(pos.left);
-  const nx = segs[pos.i + 1], nxt = nx ? "다음: " + RQ.NAMES[nx[0]] + " " + RQ.fmtSay(nx[1]) : "다음: 클리어! 🎉";
+  const nx = segs[pos.i + 1], nxt = nx ? "다음: " + RQ.NAMES[nx[0]] + " " + RQ.fmtSay(nx[1]) : walkPlan ? "다음: 목표 달성! 🎉" : "다음: 클리어! 🎉";
   $("r-next").textContent = nxt; $("d-next").textContent = nxt;
   $("r-total").textContent = RQ.clock(total - el);
   [...$("r-prog").children].forEach((c, j) => { if (c.tagName === "I") c.className = j < pos.i ? "past" : j === pos.i ? "cur" : ""; });
@@ -847,36 +1013,36 @@ function togglePause() {
   else { R.pausedAt = Date.now(); say("잠깐 멈췄어요."); }
   saveRun(); tick();
 }
+// Stopping during the cool-down walk still clears a run: every running part was finished.
+const coolDone = (p, sec) => p.kind === "run" && RQ.reachedCooldown(p.segs, sec);
 function complete(done) {
-  const st = RQ.STAGES[R.idx], sec = Math.min(elapsed(), RQ.totalSec(st));
+  const p = RQ.planOf(R.key), sec = Math.min(elapsed(), RQ.totalSec(p));
   clearInterval(timer); timer = null; unwake();
-  const idx = R.idx; R = null; saveRun();
+  R = null; saveRun();
   $("run").classList.remove("show"); document.body.style.overflow = "";
-  // Stopping during the cool-down walk still clears the stage: every working segment was finished.
-  done = done || RQ.reachedCooldown(st.segs, sec);
-  const out = RQ.finish(S, idx, sec, done, today()); persist();
-  if (done) { buzz(BUZZ.done); beep(784, .15); setTimeout(() => beep(1047, .3), 170); say(st.boss ? "보스 격파! 정말 대단해요." : "클리어! 수고했어요."); }
-  showResult(st, out, done, sec);
+  done = done || coolDone(p, sec);
+  const out = RQ.finishPlan(S, p.key, sec, done, today()); persist();
+  if (done) { buzz(BUZZ.done); beep(784, .15); setTimeout(() => beep(1047, .3), 170); say(p.kind === "walk" ? "목표 달성! 수고했어요." : out.allClear ? "20분 달리기 성공! 정말 대단해요." : "클리어! 수고했어요."); }
+  showResult(p, out, done, sec);
 }
-function showResult(st, out, done, sec) {
-  const L = RQ.level(S.xp);
+function showResult(p, out, done, sec) {
+  const L = RQ.level(S.xp), run = p.kind === "run";
   let h;
   if (done) {
-    const title = out.worldClear ? "월드 " + st.world + " 정복!" : st.boss && out.newClear ? "보스 격파!" : out.newClear ? "STAGE CLEAR!" : "한 번 더 클리어!";
-    const next = RQ.STAGES[S.cleared];
+    const title = !run ? "걷기 목표 달성!" : out.allClear ? "20분 달리기 성공!" : out.newTop ? "STAGE CLEAR!" : "한 번 더 클리어!";
     h = '<div class="burst">' + RQART.svg("cheer") + '</div><div class="clear-title">' + title + "</div>" +
-      '<div class="sub" style="text-align:center">' + esc(st.id) + " " + esc(st.title) + " · " + mins(sec) + "</div>" +
+      '<div class="sub" style="text-align:center">' + esc(p.title) + " · " + mins(sec) + "</div>" +
       '<div class="gain">+' + out.xp + " XP" + (out.levelUp ? "<small>🎉 레벨 업! 이제 Lv." + L.lv + "</small>" : "") +
-      (out.newClear && next ? "<small>내일 " + esc(next.id) + " 판이 열려요</small>" : "") + (out.newClear && !next ? "<small>모든 판을 깼어요! 30분 달리기 성공!</small>" : "") + "</div>" +
-      '<div class="rate-q">오늘 판은 어땠어요?</div><div class="rate">' +
-      '<button data-rate="easy"><span>😎</span>쉬웠다</button><button data-rate="ok"><span>🙂</span>적당했다</button><button data-rate="hard"><span>🥵</span>힘들었다</button></div>' +
-      '<div class="hint" id="ratehint"></div><button class="btn" data-stretchgo="afterrun">달리기 후 스트레칭 3분</button><div style="height:14px"></div><button class="btn green" id="resDone">확인</button>';
+      (run && out.newTop ? "<small>" + (p.idx + 2) + "단계가 열렸어요</small>" : "") + "</div>" +
+      (run ? '<div class="rate-q">오늘 단계는 어땠어요?</div><div class="rate">' +
+        '<button data-rate="easy"><span>😎</span>쉬웠다</button><button data-rate="ok"><span>🙂</span>적당했다</button><button data-rate="hard"><span>🥵</span>힘들었다</button></div><div class="hint" id="ratehint"></div>' : '<div style="height:14px"></div>') +
+      '<button class="btn" data-stretchgo="afterrun">운동 후 스트레칭 3분</button><div style="height:14px"></div><button class="btn green" id="resDone">확인</button>';
   } else {
     h = '<div class="burst">' + RQART.svg("tired") + '</div><div class="clear-title" style="color:var(--ink)">여기까지 OK!</div>' +
-      '<div class="sub" style="text-align:center">' + mins(sec) + " 움직인 건 오늘 운동량에 들어갔어요.<br>판은 마무리 걷기 전까지 해야 깨져요. 다음에 다시 도전!</div>" +
+      '<div class="sub" style="text-align:center">' + mins(sec) + " 움직인 건 오늘 운동량에 들어갔어요.<br>" + (run ? "단계는 마무리 걷기 전까지 해야 깨져요. 다음에 다시 도전!" : "다음엔 조금 더 걸어 봐요.") + "</div>" +
       '<div class="gain">+' + out.xp + " XP</div>" + '<div style="height:12px"></div><button class="btn green" id="resDone">확인</button>';
   }
-  R_res = { idx: st.idx };
+  R_res = { key: p.key };
   $("resultbox").innerHTML = h; $("result").classList.add("show"); armBack();
 }
 let R_res = null;
@@ -886,9 +1052,23 @@ document.addEventListener("click", (e) => {
   const t = e.target;
   const nb = t.closest("nav button"); if (nb) return go(nb.dataset.tab);
   const t2 = t.closest("[data-tab2]"); if (t2) return go(t2.dataset.tab2);
-  const md = t.closest("[data-mode]"); if (md) { S.mode = md.dataset.mode; persist(); return render(); }
+  const mo = t.closest("[data-mode]"); if (mo) { S.mode = mo.dataset.mode; persist(); return render(); }
+  const smo = t.closest("[data-smode]"); if (smo) { S.smode = smo.dataset.smode; persist(); return render(); }
+  const gg = t.closest("[data-gymgo]"); if (gg) return startGym(gg.dataset.gymgo);
+  const gk = t.closest("[data-gkg]"); if (gk && G) { const inc = RQ.GYM_MAP[G.id].inc; G.kg = Math.max(0, Math.round((G.kg + +gk.dataset.gkg * inc) * 10) / 10); return gyDraw(); }
+  const gp = t.closest("[data-grep]"); if (gp && G) { G.reps = Math.max(1, Math.min(30, G.reps + +gp.dataset.grep)); return gyDraw(); }
+  const gra = t.closest("[data-grate]");
+  if (gra && G) {
+    document.querySelectorAll("[data-grate]").forEach((b) => b.classList.toggle("sel", b === gra));
+    const nx = RQ.rateGym(S, G.id, gra.dataset.grate, today()); persist();
+    $("grhint").textContent = "다음엔 " + fmtKg(nx.kg) + " × " + nx.reps + "회로 시작해요." + (nx.why === "up" ? " 무게 업!" : nx.why === "down" ? " 천천히 가요." : "");
+    return;
+  }
+  const pl = t.closest("[data-plan]"); if (pl) return startRun(pl.dataset.plan);
+  const ld = t.closest("[data-ladder]"); if (ld) return openPlan("run:" + ld.dataset.ladder);
   const sgo = t.closest("[data-stretchgo]");
-  if (sgo) { if (tab !== "today" || isOpen("result")) { $("result").classList.remove("show"); R_res = null; tab = "today"; render(); } return startStretch(sgo.dataset.stretchgo); }
+  if (sgo) { if (G) { clearInterval(gyTimer); G = null; $("snack").classList.remove("show"); document.body.style.overflow = ""; }
+    if (tab !== "today" || isOpen("result")) { $("result").classList.remove("show"); R_res = null; tab = "today"; render(); } return startStretch(sgo.dataset.stretchgo); }
   const sg = t.closest("[data-snackgo]"); if (sg) return startSnack(sg.dataset.snackgo);
   const sn = t.closest("[data-snack]"); if (sn) return openSnackSheet(sn.dataset.snack);
   const sr = t.closest("[data-srate]");
@@ -904,26 +1084,35 @@ document.addEventListener("click", (e) => {
   if (spd) { const id = $("sheetbox").dataset.snack; RQ.setSnackSpeed(S, id, spd.dataset.speed); persist(); return openSnackSheet(id); }
   const stp = t.closest("[data-stepn]");
   if (stp) { const id = $("sheetbox").dataset.snack, x = RQ.SNACK[id]; RQ.setSnackN(S, id, RQ.snackN(S, id) + +stp.dataset.stepn * x.step); persist(); return openSnackSheet(id); }
-  const pl = t.closest("[data-play]"); if (pl) return startRun(+pl.dataset.play);
-  const nd = t.closest("[data-stage]"); if (nd) return openStage(+nd.dataset.stage);
   if (t.closest("[data-close]")) return closeAll();
   const rt = t.closest("[data-rate]");
   if (rt && R_res) {
     document.querySelectorAll("[data-rate]").forEach((b) => b.classList.toggle("sel", b === rt));
-    RQ.rate(S, R_res.idx, rt.dataset.rate); persist();
-    $("ratehint").textContent = { easy: "좋아요! 다음 판으로 쭉 가요.", ok: "딱 좋은 속도예요.", hard: "다음엔 이 판을 한 번 더 하자고 알려드릴게요." }[rt.dataset.rate];
+    RQ.ratePlan(S, R_res.key, rt.dataset.rate); persist();
+    $("ratehint").textContent = rt.dataset.rate === "hard" ? "다음에도 이 단계를 한 번 더 권할게요." : S.runAll ? "좋아요! 아무 단계나 골라 계속 달려요." : "좋아요! 다음엔 " + (S.runNext + 1) + "단계로 가요.";
     return;
   }
   switch (t.id) {
     case "resDone": $("result").classList.remove("show"); R_res = null; return go("today");
     case "add10": RQ.addManual(S, 10, today()); persist(); buzz(80); return render();
     case "undo10": RQ.undoManual(S, today()); persist(); return render();
-    case "fromW2": case "fromW1": S = RQ.start(S, t.id === "fromW2" ? 2 : 1); persist(); closeAll(); return go("today");
+    case "startBtn": S = RQ.start(S); persist(); closeAll(); return go("today");
+    case "gy-set": return gySet();
+    case "gy-end": return gyEnd();
+    case "gy-plus": if (G && G.restEnd) { G.restEnd += 30e3; G.restLen += 30; G.said = {}; } return gyTick();
+    case "gy-skip": if (G) { G.restEnd = 0; gyDraw(); } return;
+    case "gy-more": if (G) { G.done = false; G.restEnd = 0; clearInterval(gyTimer); gyTimer = setInterval(gyTick, 250); gyDraw(); } return;
+    case "gy-undo": {
+      if (!G) return;
+      const lastE = [...S.log].reverse().find((e) => e.kind === "gymset" && e.gym === G.id && e.day === today());
+      if (lastE && RQ.undoGymSet(S, G.id, today())) { persist(); G.gain.xp -= lastE.xp; G.kg = lastE.kg; G.reps = lastE.reps; G.restEnd = 0; drawHeader(); gyDraw(); }
+      return;
+    }
     case "voiceT": S.voice = !S.voice; persist(); return render();
-    case "testSnd": audioInit(); beep(988, .25); buzz(BUZZ.run); { const v = S.voice; S.voice = true; say("뛰기 1분. 시작!"); S.voice = v; } return;
+    case "testSnd": audioInit(); beep(988, .25); buzz(BUZZ.run); { const v = S.voice; S.voice = true; say("쉬는 시간 끝. 다음 세트 준비!"); S.voice = v; } return;
     case "exportBtn": {
       const day = today(), blob = new Blob([RQ.exportData(S, new Date().toISOString())], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "runquest-backup-" + day + ".json";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "healthquest-backup-" + day + ".json";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       S.lastBackup = day; persist();
       return dialog("<h2>백업 파일을 저장했어요</h2><p>다운로드 폴더의 <b style=\"color:var(--ink)\">" + a.download + '</b> 파일이에요. 새 폰에서는 기록 탭 → 백업 불러오기에서 이 파일을 고르면 돼요.</p><button class="btn" data-close>확인</button>');
@@ -931,14 +1120,14 @@ document.addEventListener("click", (e) => {
     case "importBtn": $("importFile").value = ""; return $("importFile").click();
     case "importYes": if (pendingImport) { S = pendingImport; pendingImport = null; persist(); } closeAll(); return go("today");
     case "resetAll":
-      return dialog('<h2>처음부터 다시 할까요?</h2><p>깬 판, XP, 기록이 모두 지워지고 되돌릴 수 없어요.</p><button class="btn" id="resetYes">모두 지우고 다시 시작</button><button class="btn ghost" data-close>취소</button>');
+      return dialog('<h2>처음부터 다시 할까요?</h2><p>운동 기록, 최고 기록, XP가 모두 지워지고 되돌릴 수 없어요.</p><button class="btn" id="resetYes">모두 지우고 다시 시작</button><button class="btn ghost" data-close>취소</button>');
     case "resetYes": S = RQ.fresh(); persist(); closeAll(); render(); return intro();
     case "st-pause": return strPause();
     case "st-skip": return strSkip();
     case "st-stop": return strFinish(false);
     case "sk-pause": return skPause();
     case "sk-stop": case "sk-stop2": return skFinish(false);
-    case "sk-close": return closeSnack();
+    case "sk-close": return G ? gyClose() : closeSnack();
     case "r-pause": return togglePause();
     case "r-stop": return askStop();
     case "resumeYes": closeAll(); return openRun();
@@ -949,7 +1138,7 @@ document.addEventListener("click", (e) => {
   }
   if (t.closest("#dimmer")) $("dimmer").classList.remove("show");
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && R) { wake(); tick(); } if (!document.hidden && SK) { wake(); skTick(); } if (!document.hidden && STR) { wake(); strTick(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && G) gyTick(); if (!document.hidden && R) { wake(); tick(); } if (!document.hidden && SK) { wake(); skTick(); } if (!document.hidden && STR) { wake(); strTick(); } });
 // a running stage cannot be closed by the Android back button by accident
 addEventListener("beforeunload", (e) => { if (R) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -962,8 +1151,8 @@ document.addEventListener("change", (e) => {
     try {
       const st = RQ.importData(String(fr.result));
       pendingImport = st;
-      const sets = st.log.filter((x) => x.kind === "snack").length;
-      dialog("<h2>이 백업을 불러올까요?</h2><p>백업 내용: 깬 판 " + st.cleared + "개 · Lv." + RQ.level(st.xp).lv + " · 기록 " + st.log.length + "개(근력 " + sets + "세트)</p>" +
+      const sets = st.log.filter((x) => x.kind === "snack").length, gsets = st.log.filter((x) => x.kind === "gymset").length;
+      dialog("<h2>이 백업을 불러올까요?</h2><p>백업 내용: Lv." + RQ.level(st.xp).lv + " · 기록 " + st.log.length + "개(헬스 " + gsets + "세트, 맨몸 " + sets + "세트)</p>" +
         '<p class="warn">지금 이 폰의 기록은 백업 내용으로 바뀌어요.</p><button class="btn" id="importYes">불러오기</button><button class="btn ghost" data-close>취소</button>');
     } catch (err) { dialog("<h2>불러올 수 없어요</h2><p>" + esc(err.message) + '</p><button class="btn" data-close>확인</button>'); }
   };
@@ -976,18 +1165,19 @@ document.addEventListener("change", (e) => {
 let backArmed = false;
 function armBack() { if (!backArmed) { try { history.pushState({ rq: 1 }, ""); backArmed = true; } catch (e) {} } }
 function askStop() {
-  const cool = RQ.reachedCooldown(RQ.STAGES[R.idx].segs, elapsed());
-  return dialog("<h2>그만할까요?</h2><p>" + (cool ? "본 운동은 다 끝냈어요. 지금 그만해도 <b style=\"color:var(--ink)\">클리어로 인정</b>돼요. 마무리 걷기를 끝까지 하면 몸이 더 잘 풀려요."
-    : "지금까지 움직인 " + mins(elapsed()) + "은 기록돼요. 판은 마무리 걷기 전까지 해야 깨져요.") +
+  const p = RQ.planOf(R.key), cool = coolDone(p, elapsed());
+  return dialog("<h2>그만할까요?</h2><p>" + (cool ? "뛰는 부분은 다 끝냈어요. 지금 그만해도 <b style=\"color:var(--ink)\">클리어로 인정</b>돼요. 마무리 걷기를 끝까지 하면 몸이 더 잘 풀려요."
+    : "지금까지 움직인 " + mins(elapsed()) + "은 기록돼요." + (p.kind === "run" ? " 단계는 마무리 걷기 전까지 해야 깨져요." : "")) +
     '</p><button class="btn" id="stopYes">' + (cool ? "클리어하고 끝내기" : "그만하기") + '</button><button class="btn ghost" data-close>계속하기</button>');
 }
 function closeSnack() { $("snack").classList.remove("show"); document.body.style.overflow = ""; render(); }
 const isOpen = (id) => $(id).classList.contains("show");
 addEventListener("popstate", () => {
   backArmed = false;
-  if (isOpen("dialog")) { closeAll(); if (R || SK) armBack(); return; }
+  if (isOpen("dialog")) { closeAll(); if (R || SK || G) armBack(); return; }
   if (R) { if (isOpen("dimmer")) { $("dimmer").classList.remove("show"); return armBack(); } return askStop(); }
   if (STR) { strFinish(false); if (isOpen("snack")) armBack(); return; }
+  if (G) { if (G.done) return gyClose(); gyEnd(); if (isOpen("snack")) armBack(); return; }
   if (SK) { skFinish(false); if (isOpen("snack")) armBack(); return; }
   if (isOpen("snack")) return closeSnack();
   if (isOpen("result")) { $("result").classList.remove("show"); R_res = null; return go("today"); }
@@ -1002,12 +1192,11 @@ addEventListener("popstate", () => {
   if (!S.started) return intro();
   try {
     const saved = JSON.parse(localStorage.getItem(RUNKEY) || "null");
-    if (saved && Date.now() - saved.startAt < 3 * 3600e3) {
+    if (saved && saved.key && Date.now() - saved.startAt < 3 * 3600e3) {
       // The app was closed mid-run: freeze the clock at the last heartbeat and ask what to do.
       R = saved;
       if (!R.pausedAt) { R.pausedAt = Math.max(R.startAt, R.beat || R.startAt); saveRun(); }
-      const st = RQ.STAGES[R.idx];
-      dialog('<h2>하던 판이 있어요</h2><p>' + esc(st.id + " " + st.title) + "을 " + mins(elapsed()) + ' 하다가 멈췄어요. 이어서 할까요?</p>' +
+      dialog('<h2>하던 운동이 있어요</h2><p>' + esc(RQ.planOf(R.key).title) + "을 " + mins(elapsed()) + ' 하다가 멈췄어요. 이어서 할까요?</p>' +
         '<button class="btn" id="resumeYes">이어서 하기</button><button class="btn ghost" id="resumeNo">그만하고 기록하기</button>');
     } else localStorage.removeItem(RUNKEY);
   } catch (e) {}
