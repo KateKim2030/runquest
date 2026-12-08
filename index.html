@@ -488,6 +488,32 @@ nav button.on { background: var(--ink); color: #fff; border-radius: 999px; }
 .qrow .go { background: var(--walk); color: var(--run); }
 .sk-done .btn.green, #resDone { background: var(--card); color: var(--ink); }
 nav button.on { background: var(--run); }
+/* ===== stretch how-to ===== */
+.rt-pics button { text-align: center; font-size: 12px; color: var(--soft); line-height: 1.25; padding: 0; background: none; border: 0; font-family: inherit; }
+.rt-pics .mi { position: relative; }
+.rt-pics .mi em, .gd-n { font-style: normal; font-family: var(--num); font-weight: 700; background: var(--ink); color: var(--bg2); border-radius: 99px; display: inline-grid; place-items: center; }
+.rt-pics .mi em { position: absolute; top: 5px; left: 5px; width: 20px; height: 20px; font-size: 12px; }
+.rt-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.gd { background: var(--card); border-radius: 22px; padding: 14px; margin: 12px 0; }
+.gd.focus { outline: 3px solid var(--run); }
+.gd-head { display: flex; align-items: center; gap: 10px; }
+.gd-head b { font-size: 19px; flex: 1; letter-spacing: -.4px; }
+.gd-head small { color: var(--soft); font-size: 13px; }
+.gd-n { width: 30px; height: 30px; font-size: 16px; flex: none; }
+.gd-body { display: grid; grid-template-columns: 104px 1fr; gap: 6px 12px; align-items: start; margin-top: 10px; }
+.gd-body .feel { grid-column: 1 / -1; }
+.gd-body .mi { display: block; aspect-ratio: 1; background: var(--walk); border-radius: 16px; overflow: hidden; }
+.gd-body .mi svg { width: 100%; height: 100%; display: block; }
+ol.how { margin: 0; padding: 0; list-style: none; counter-reset: h; }
+ol.how li { counter-increment: h; position: relative; padding-left: 26px; font-size: 15px; line-height: 1.4; margin-bottom: 6px; }
+ol.how li::before { content: counter(h); position: absolute; left: 0; top: 1px; width: 19px; height: 19px; border-radius: 50%; background: var(--walk); color: var(--run); font: 700 12px/19px var(--num); text-align: center; }
+.feel { font-size: 13px; color: var(--run); background: var(--quest); border-radius: 10px; padding: 5px 9px; margin-top: 2px; }
+.feel::before { content: "✓ "; font-weight: 700; }
+.st .sk-pic { width: min(52vw, 210px, 24vh); }
+.st-name { font-size: 24px; }
+.st-how { max-width: 340px; margin: 10px auto 0; min-height: 118px; }
+.st-how .feel { text-align: center; }
+.st .sk-num { font-size: clamp(52px, 16vw, 80px); }
 </style>
 </head>
 <body>
@@ -744,7 +770,7 @@ function gyDone() {
     gn.badges.map((b) => '<div class="badge-new"><span class="medal on">★</span>새 배지 · 누적 ' + RQ.tons(b) + " 들어 올림</div>").join("") +
     '<div class="rate-q">오늘 이 운동 어땠어요?</div><div class="rate">' +
     '<button data-grate="easy"><span>😎</span>쉬웠다</button><button data-grate="ok"><span>🙂</span>적당했다</button><button data-grate="hard"><span>🥵</span>힘들었다</button></div><div class="hint" id="grhint"></div>' +
-    (gn.questClear ? '<button class="btn green" data-stretchgo="afterrun" style="margin-bottom:12px">운동 후 스트레칭 3분</button>' : "") +
+    (gn.questClear ? '<button class="btn green" data-stretchgo="afterrun" style="margin-bottom:12px">운동 후 스트레칭 ' + stretchMin("afterrun") + '분</button>' : "") +
     '<div class="sk-sp"></div><div class="sk-btns"><button class="btn ghost" id="gy-more">한 세트 더</button>' +
     (nx ? '<button class="btn" data-gymgo="' + nx.id + '">다음: ' + esc(RQ.GYM_MAP[nx.id].short || RQ.GYM_MAP[nx.id].name) + "</button>" : '<button class="btn" id="sk-close">닫기</button>') + "</div>";
 }
@@ -944,14 +970,29 @@ function skFinish(complete) {
 // ---------------- stretching: routine list ----------------
 function viewStretch() {
   const t = today();
-  return '<div class="sub" style="margin:0 4px 12px">시작만 누르면 음성이 다음 동작을 알려줘요. 시원한 정도까지만 늘리고, 아프면 멈추세요.</div>' +
+  return '<div class="sub" style="margin:0 4px 12px">동작이 기억 안 나도 괜찮아요. <b>동작 보기</b>로 순서를 먼저 보고, 시작하면 그림·순서·음성이 하나씩 알려줘요. 시원한 정도까지만, 아프면 멈추세요.</div>' +
     RQ.ROUTINES.map((r) => {
       const steps = RQ.routineSteps(r.id), did = RQ.stretchesOn(S, t, r.id);
       return '<div class="card">' + (did ? '<span class="rt-done">오늘 ✓</span>' : "") + '<div class="eyebrow">약 ' + Math.round(RQ.routineTotal(steps) / 60) + "분 · " + r.items.length + "동작</div>" +
         '<h2 style="font-size:25px">' + esc(r.name) + '</h2><div class="sub">' + esc(r.desc) + '</div><div class="rt-pics" style="grid-template-columns:repeat(' + r.items.length + ',1fr)">' +
-        r.items.map((id) => '<div><span class="mi">' + RQART.st(id, 0) + "</span>" + esc(RQ.STRETCH[id].short || RQ.STRETCH[id].name.replace(" 늘리기", "")) + "</div>").join("") +
-        '</div><button class="btn" data-stretchgo="' + r.id + '">▶ 시작하기</button></div>';
+        r.items.map((id, k) => '<button data-guide="' + r.id + '" data-gid="' + id + '"><span class="mi">' + RQART.st(id, 0) + '<em>' + (k + 1) + "</em></span>" + esc(RQ.STRETCH[id].short || RQ.STRETCH[id].name.replace(" 늘리기", "")) + "</button>").join("") +
+        '</div><div class="rt-btns"><button class="btn ghost" data-guide="' + r.id + '">동작 보기</button><button class="btn" data-stretchgo="' + r.id + '">▶ 시작하기</button></div></div>';
     }).join("");
+}
+
+const stretchMin = (rid) => Math.round(RQ.routineTotal(RQ.routineSteps(rid)) / 60);
+const howList = (x) => '<ol class="how">' + x.how.map((h) => "<li>" + esc(h) + "</li>").join("") + '</ol><div class="feel">' + esc(x.feel) + "</div>";
+// Step-by-step move cards (like a printed stretching sheet): number, picture, 1-2-3, where you should feel it.
+function openStretchGuide(rid, focus) {
+  const r = RQ.ROUTINE[rid];
+  $("sheetbox").innerHTML = '<div class="eyebrow">STRETCH GUIDE · 약 ' + stretchMin(rid) + "분</div><h2>" + esc(r.name) + '</h2><div class="sub">이 순서대로 해요. 양쪽 동작은 왼쪽 → 오른쪽.</div>' +
+    r.items.map((id, k) => { const x = RQ.STRETCH[id];
+      return '<div class="gd" id="gd-' + id + '"><div class="gd-head"><span class="gd-n">' + (k + 1) + "</span><b>" + esc(x.name) + "</b><small>" + x.sec + "초" + (x.sides ? " · 양쪽" : "") + '</small></div>' +
+        '<div class="gd-body"><span class="mi">' + RQART.st(id, 0) + "</span>" + howList(x) + "</div></div>"; }).join("") +
+    '<button class="btn" data-stretchgo="' + rid + '">▶ 이대로 따라 하기</button>';
+  $("sheet").classList.add("show"); armBack();
+  const sb = $("sheetbox"); sb.scrollTop = 0;
+  if (focus) { const el = $("gd-" + focus); if (el) { el.classList.add("focus"); setTimeout(() => (sb.scrollTop = el.offsetTop - 12), 30); } }
 }
 
 // ---------------- stretching: follow-along engine ----------------
@@ -965,7 +1006,7 @@ function startStretch(rid) {
   STR = { rid, steps, total: RQ.routineTotal(steps), startAt: Date.now(), pausedMs: 0, pausedAt: 0, said: {}, shown: "", skip: 0 };
   $("skbox").className = "sk st";
   $("skbox").innerHTML = '<div class="sk-top"><b style="font-weight:400">' + esc(RQ.ROUTINE[rid].name) + '</b><button id="st-stop">그만하기</button></div>' +
-    '<div class="sk-pic" id="st-pic"></div><div class="st-name" id="st-name"></div><div class="st-tip" id="st-tip"></div>' +
+    '<div class="sk-pic" id="st-pic"></div><div class="st-name" id="st-name"></div><div class="st-how" id="st-how"></div>' +
     '<div class="sk-num" id="st-num"></div><div class="sk-cue" id="st-cue"></div><div class="st-dots" id="st-dots"></div><div class="st-next" id="st-next"></div><div class="sk-sp"></div>' +
     '<div class="sk-btns"><button class="btn ghost" id="st-pause">일시정지</button><button class="btn" id="st-skip">다음 동작</button></div>';
   $("snack").classList.add("show"); document.body.style.overflow = "hidden"; armBack();
@@ -981,7 +1022,7 @@ function strTick() {
     STR.shown = pos.i + "-" + frame;
     $("st-pic").innerHTML = RQART.st(stp.id, frame, { flip: stp.side === "오른쪽" });
     $("st-name").textContent = x.name + (stp.side ? " · " + stp.side : "");
-    $("st-tip").textContent = x.tip;
+    $("st-how").innerHTML = howList(x);
     $("st-dots").innerHTML = STR.steps.map((_, j) => '<i class="' + (j < pos.i ? "on" : j === pos.i ? "cur" : "") + '"></i>').join("");
     const nx = STR.steps[pos.i + 1];
     $("st-next").textContent = nx ? "다음: " + RQ.STRETCH[nx.id].name + (nx.side ? " · " + nx.side : "") : "마지막 동작이에요";
@@ -989,14 +1030,15 @@ function strTick() {
   const once = (k, fn) => { if (!STR.said[k]) { STR.said[k] = 1; fn(); } };
   const sec = Math.ceil(pos.left);
   if (!paused) {
-    once("p" + pos.i, () => { say((pos.i ? "다음, " : "") + x.name + (stp.side ? ", " + stp.side : "") + ". 준비."); beep(520, .1); });
+    // New move: name + its 1-2-3 steps read out. Other side: just "반대쪽".
+    once("p" + pos.i, () => { say(stp.first ? (pos.i ? "다음, " : "") + x.name + (stp.side ? ", " + stp.side + " 먼저" : "") + ". " + x.how.join(". ") + "." : "반대쪽, " + stp.side + ". 준비."); beep(520, .1); });
     if (pos.phase === "hold") {
-      once("h" + pos.i, () => { say(stp.sec + "초, 시작.", true); beep(880, .15); buzz(60); });
+      once("h" + pos.i, () => { say(stp.sec + "초, 유지."); beep(880, .15); buzz(60); });
       if (sec <= 3) once("c" + pos.i + "-" + sec, () => beep(620, .08));
     }
   }
   $("st-num").innerHTML = sec + "<small>초</small>";
-  $("st-cue").textContent = paused ? "잠깐 멈춤" : pos.phase === "prep" ? "자세 잡기" : stp.id === "catcow" ? (frame ? "내쉬며 등 둥글게" : "들이쉬며 등 내리기") : "그대로 유지";
+  $("st-cue").textContent = paused ? "잠깐 멈춤" : pos.phase === "prep" ? (stp.first ? "순서대로 자세 잡기" : "반대쪽으로 바꾸기") : stp.id === "catcow" ? (frame ? "내쉬며 등 둥글게" : "들이쉬며 등 내리기") : "그대로 유지";
   $("st-pause").textContent = paused ? "▶ 계속" : "일시정지";
 }
 function strPause() {
@@ -1167,7 +1209,7 @@ function showResult(p, out, done, sec) {
       (run && out.newTop ? "<small>" + (p.idx + 2) + "단계가 열렸어요</small>" : "") + "</div>" +
       (run ? '<div class="rate-q">오늘 단계는 어땠어요?</div><div class="rate">' +
         '<button data-rate="easy"><span>😎</span>쉬웠다</button><button data-rate="ok"><span>🙂</span>적당했다</button><button data-rate="hard"><span>🥵</span>힘들었다</button></div><div class="hint" id="ratehint"></div>' : '<div style="height:14px"></div>') +
-      '<button class="btn" data-stretchgo="afterrun">운동 후 스트레칭 3분</button><div style="height:14px"></div><button class="btn green" id="resDone">확인</button>';
+      '<button class="btn" data-stretchgo="afterrun">운동 후 스트레칭 ' + stretchMin("afterrun") + '분</button><div style="height:14px"></div><button class="btn green" id="resDone">확인</button>';
   } else {
     h = '<div class="burst">' + RQART.svg("tired") + '</div><div class="clear-title" style="color:var(--ink)">여기까지 OK!</div>' +
       '<div class="sub" style="text-align:center">' + mins(sec) + " 움직인 건 오늘 운동량에 들어갔어요.<br>" + (run ? "단계는 마무리 걷기 전까지 해야 깨져요. 다음에 다시 도전!" : "다음엔 조금 더 걸어 봐요.") + "</div>" +
@@ -1197,6 +1239,7 @@ document.addEventListener("click", (e) => {
   }
   const pl = t.closest("[data-plan]"); if (pl) return startRun(pl.dataset.plan);
   const ld = t.closest("[data-ladder]"); if (ld) return openPlan("run:" + ld.dataset.ladder);
+  const gd = t.closest("[data-guide]"); if (gd) return openStretchGuide(gd.dataset.guide, gd.dataset.gid);
   const sgo = t.closest("[data-stretchgo]");
   if (sgo) { if (G) { clearInterval(gyTimer); G = null; $("snack").classList.remove("show"); document.body.style.overflow = ""; }
     if (tab !== "today" || isOpen("result")) { $("result").classList.remove("show"); R_res = null; tab = "today"; render(); } return startStretch(sgo.dataset.stretchgo); }

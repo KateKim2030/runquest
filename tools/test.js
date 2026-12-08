@@ -127,17 +127,18 @@ for (let i = 0; i < 60; i++) { const q = RQ.strengthQuest(HQ, RQ.addDays("2026-1
 // stretching routines
 ok(RQ.ROUTINES.length === 3 && RQ.ROUTINES.every((r) => r.items.every((id) => RQ.STRETCH[id])), "3 routines, all moves defined");
 const rs = RQ.routineSteps("afterrun");
-ok(rs.length === 8 && rs[0].side === "왼쪽" && rs[1].side === "오른쪽" && RQ.routineTotal(rs) === 200, "afterrun = 4 moves x 2 sides, 3:20");
-ok(RQ.ROUTINES.every((r) => { const tt = RQ.routineTotal(RQ.routineSteps(r.id)); return tt >= 150 && tt <= 230; }), "every routine is 3 to 4 minutes");
+ok(rs.length === 8 && rs[0].side === "왼쪽" && rs[1].side === "오른쪽" && rs[0].prep === 12 && rs[1].prep === 5 && RQ.routineTotal(rs) === 228, "afterrun = 4 moves x 2 sides, 3:48 (longer get-ready on a new move)");
+ok(RQ.ROUTINES.every((r) => { const tt = RQ.routineTotal(RQ.routineSteps(r.id)); return tt >= 180 && tt <= 270; }), "every routine is 3 to 4.5 minutes");
+ok(Object.values(RQ.STRETCH).every((x) => x.how && x.how.length === 3 && x.how.every((h) => h.length <= 24) && x.feel), "every stretch has 3 short how-to steps and a feel line");
 const FLOOR = ["hamstring", "hipflexor", "catcow", "child", "kneehug", "twist"]; // need a mat or kneeling
 ok(RQ.ROUTINE.desk.items.every((id) => !FLOOR.includes(id)) && RQ.ROUTINE.desk.items.length === 5, "office routine has no floor moves");
 let rp = RQ.routinePos(rs, 2);
-ok(rp.i === 0 && rp.phase === "prep" && rp.left === 3, "starts with a get-ready count");
-rp = RQ.routinePos(rs, 5 + 12);
+ok(rp.i === 0 && rp.phase === "prep" && rp.left === 10, "starts with a get-ready count (12s on a new move)");
+rp = RQ.routinePos(rs, 12 + 12);
 ok(rp.i === 0 && rp.phase === "hold" && rp.left === 8, "then the hold");
-ok(RQ.routinePos(rs, 26).i === 1 && RQ.routinePos(rs, 200).done, "moves on to the other side, ends at total");
+ok(RQ.routinePos(rs, 33).i === 1 && RQ.routinePos(rs, 33).phase === "prep" && RQ.routinePos(rs, 228).done, "moves on to the other side, ends at total");
 const SS = RQ.fresh();
-ok(RQ.addStretch(SS, "afterrun", 200, true, "2026-11-12").xp === 20 && RQ.addStretch(SS, "desk", 60, false, "2026-11-12").xp === 0, "finished routine +20xp, stopped 0");
+ok(RQ.addStretch(SS, "afterrun", 228, true, "2026-11-12").xp === 20 && RQ.addStretch(SS, "desk", 60, false, "2026-11-12").xp === 0, "finished routine +20xp, stopped 0");
 ok(RQ.stretchesOn(SS, "2026-11-12") === 1 && RQ.minutesOn(SS, "2026-11-12") === 4, "stretch time counts toward today");
 
 // gym machines

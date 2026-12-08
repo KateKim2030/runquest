@@ -1,6 +1,6 @@
 """Phone screenshots of app states via headless Edge (one 375px iframe per state).
 Needs the app served at http://localhost:8766 (python -m http.server 8766 in the app folder).
-Usage: python tools/shots.py <app dir> <out.png> [height]"""
+Usage: python tools/shots.py <app dir> <out.png> [height] [name filter, e.g. "stretch"]"""
 import json, pathlib, subprocess, sys, time
 
 app = pathlib.Path(sys.argv[1])
@@ -38,9 +38,14 @@ STATES = {
     "15_walk": (st(mode="cardio"), 'startRun("walk:20");R.startAt-=610e3;tick()'),
     "16_run_clear": (st(mode="cardio", runTop=2, runNext=2, xp=200), 'startRun("run:2");R.startAt-=(24*60+1)*1e3;tick()'),
     "17_stretch": (st(mode="stretch"), ""),
+    "17b_stretch_guide": (st(mode="stretch"), 'openStretchGuide("afterrun")'),
+    "17c_stretch_guide_desk": (st(mode="stretch"), 'openStretchGuide("desk","seattwist")'),
+    "17d_stretch_prep": (st(mode="stretch"), 'startStretch("afterrun");STR.startAt-=4e3;strTick()'),
+    "17e_stretch_hold": (st(mode="stretch"), 'startStretch("bed");STR.startAt-=20e3;strTick()'),
     "18_log": (st(xp=900, log=hist + today_g + [{"day": T, "kind": "run", "plan": "run:1", "sec": 1440, "done": True, "xp": 240, "rating": "ok"}], gClears={Y: True}), 'go("log")'),
     "19_log_badges": (st(xp=900, log=hist + today_g), 'go("log");scrollTo(0,560)'),
 }
+if len(sys.argv) > 4: STATES = {k: v for k, v in STATES.items() if sys.argv[4] in k}
 for name, (state, act) in STATES.items():
     # The app's state comes from the page itself (not shared localStorage), so iframes can't race each other.
     init = "RQ.fresh()" if state is None else "Object.assign(RQ.fresh()," + json.dumps(state) + ")"
