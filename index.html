@@ -514,6 +514,27 @@ ol.how li::before { content: counter(h); position: absolute; left: 0; top: 1px; 
 .st-how { max-width: 340px; margin: 10px auto 0; min-height: 118px; }
 .st-how .feel { text-align: center; }
 .st .sk-num { font-size: clamp(52px, 16vw, 80px); }
+/* ===== 기구 사용법 ===== */
+.gy .sk-top span { display: flex; gap: 2px; align-items: center; }
+.gy-howbtn { background: var(--walk) !important; color: var(--run) !important; border-radius: 99px; padding: 7px 12px !important; font-weight: 700; }
+.gy-first { display: block; width: 100%; background: var(--quest); border: 0; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; font: inherit; font-size: 15px; color: var(--ink); text-align: left; }
+.gy-first b { color: var(--run); }
+.gh .sk-top { margin-bottom: 2px; }
+.gh-back { color: var(--ink) !important; font-weight: 700; font-size: 17px !important; padding-left: 0 !important; }
+.gh-rest { font-family: var(--num); color: var(--run); font-weight: 700; font-size: 15px; }
+.gh-title { font-size: 28px; margin: 4px 2px 10px; }
+.gh-pic { position: relative; width: 100%; max-width: 360px; aspect-ratio: 16 / 10; border-radius: 22px; margin: 0 auto; }
+.gh-pic svg { position: absolute; left: 50%; top: 0; height: 100%; width: auto; transform: translateX(-50%); }
+.gh-play { position: absolute; right: 10px; bottom: 10px; background: var(--ink); color: var(--bg2); font-size: 12px; border-radius: 99px; padding: 4px 10px 3px; }
+.gh-play::before { content: "▶ "; font-size: 10px; }
+.gh-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-radius: 14px; padding: 4px; margin: 14px 0 6px; gap: 4px; }
+.gh-tabs button { border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--soft); padding: 10px 0; border-radius: 11px; }
+.gh-tabs button[aria-selected="true"] { background: var(--run); color: #fff; }
+.gh-list { list-style: none; margin: 0; padding: 0; }
+.gh-list li { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.35; }
+.gh-list li:last-child { border-bottom: 0; }
+.gh-n { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--quest); color: var(--run); display: grid; place-items: center; font: 700 16px var(--num); }
+.gh-tip { font-size: 14px; color: var(--soft); background: var(--card); border-radius: 12px; padding: 10px 12px; margin-top: 6px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -698,7 +719,7 @@ function setsText(sets) {
 }
 function gyHint() {
   const sg = G.sg, x = RQ.GYM_MAP[G.id], as = RQ.isAssist(G.id);
-  if (sg.why === "first") return esc(x.tip) + "<br><b>" + (as ? "처음이면 12회가 여유 있게 보조 무게를 넉넉히 잡아요." : "처음이면 12회가 여유 있는 무게로 시작해요.") + "</b>";
+  if (sg.why === "first") return '<button class="gy-first" id="gy-how2">처음 써 보나요? <b>기구 사용법 보기 ›</b></button>' + esc(x.tip) + "<br><b>" + (as ? "처음이면 12회가 여유 있게 보조 무게를 넉넉히 잡아요." : "처음이면 12회가 여유 있는 무게로 시작해요.") + "</b>";
   const last = sg.last ? "지난번(" + md(sg.last.day) + ") " + setsText(sg.last.sets) : "";
   if (sg.why === "up") return last + "<br><b>다 해냈어요! 오늘은 " + fmtKg(sg.kg, G.id) + (as ? "로 보조를 줄여 봐요." : "로 올려 봐요.") + "</b>";
   if (sg.why === "down") return last + "<br><b>지난번에 힘들었죠. " + fmtKg(sg.kg, G.id) + "로 자세부터 다시 잡아요.</b>";
@@ -708,8 +729,9 @@ function gyHint() {
 function gyDraw() {
   if (!G) return;
   const x = RQ.GYM_MAP[G.id], sets = RQ.gymSets(S, G.id, today()), resting = G.restEnd > Date.now(), n = sets.length + 1;
+  if (G.guide) return gyGuide();
   $("skbox").className = "sk gy";
-  $("skbox").innerHTML = '<div class="sk-top"><b style="font-weight:400">' + esc(x.name) + '</b><button id="gy-end">끝내기</button></div>' +
+  $("skbox").innerHTML = '<div class="sk-top"><b style="font-weight:400">' + esc(x.name) + '</b><span><button id="gy-how" class="gy-howbtn">기구 사용법</button><button id="gy-end">끝내기</button></span></div>' +
     (resting ? '<div class="gy-rest"><small>쉬는 시간 · 다음은 ' + n + '세트</small><b id="gy-clock"></b><div class="sk-bar"><i id="gy-bar"></i></div></div>'
       : '<div class="gy-pic">' + RQART.gym(G.id, 0).replace("<svg", '<svg id="gy-a"') + RQART.gym(G.id, 1).replace("<svg", '<svg id="gy-b" class="off"') + "</div>") +
     '<div class="gy-info">' + gyHint() + "</div>" +
@@ -721,6 +743,20 @@ function gyDraw() {
     '<div class="sk-btns">' + (resting ? '<button class="btn ghost" id="gy-plus">+30초</button><button class="btn" id="gy-skip">바로 ' + n + "세트 시작</button>"
       : '<button class="btn wide" id="gy-set">✓ ' + n + "세트 끝 (" + fmtKg(G.kg, G.id) + " × " + G.reps + "회)</button>") + "</div>" +
     (sets.length ? '<button class="gy-undo" id="gy-undo">방금 세트 지우기</button>' : "");
+  gyTick();
+}
+// 기구 사용법: like a gym's how-to card. Tabs 기구 세팅 / 동작 방법 / 호흡·주의, the picture plays the move, rest timer keeps running.
+const GTABS = [["set", "기구 세팅"], ["move", "동작 방법"], ["breath", "호흡 · 주의"]];
+function gyGuide() {
+  const x = RQ.GYM_MAP[G.id], tab = G.guide;
+  $("skbox").className = "sk gy gh";
+  $("skbox").innerHTML = '<div class="sk-top"><button id="gy-back" class="gh-back">‹ 운동으로</button><span class="gh-rest" id="gh-rest"></span></div>' +
+    '<h2 class="gh-title">' + esc(x.name) + "</h2>" +
+    '<div class="gy-pic gh-pic">' + RQART.gym(G.id, 0).replace("<svg", '<svg id="gy-a"') + RQART.gym(G.id, 1).replace("<svg", '<svg id="gy-b" class="off"') + '<span class="gh-play">동작 시범</span></div>' +
+    '<div class="gh-tabs" role="tablist">' + GTABS.map(([k, l]) => '<button role="tab" data-gtab="' + k + '" aria-selected="' + (tab === k) + '">' + l + "</button>").join("") + "</div>" +
+    '<ol class="gh-list">' + x.how[tab].map((h, i) => '<li><span class="gh-n">' + (i + 1) + "</span>" + esc(h) + "</li>").join("") + "</ol>" +
+    (tab === "move" ? '<div class="gh-tip">' + esc(x.tip) + "</div>" : tab === "breath" ? '<div class="gh-tip">아프거나 어지러우면 바로 멈춰요. 모르면 헬스장 직원에게 물어봐도 좋아요.</div>' : "") +
+    '<div class="sk-sp"></div><button class="btn ghost wide" id="gy-back2">운동으로 돌아가기</button>';
   gyTick();
 }
 function gyTick() {
@@ -735,7 +771,9 @@ function gyTick() {
     if (left <= 10 && left > 9) { if (!G.said.t10) { G.said.t10 = 1; say("10초 남았어요."); } }
     if (left <= 3) { const c = Math.ceil(left); if (!G.said["c" + c]) { G.said["c" + c] = 1; beep(620, .08); } }
     if ($("gy-clock")) { $("gy-clock").textContent = RQ.clock(left); $("gy-bar").style.width = Math.max(0, 100 - (left / G.restLen) * 100).toFixed(1) + "%"; }
-  } else if ($("gy-a")) {
+    if ($("gh-rest")) $("gh-rest").textContent = "쉬는 시간 " + RQ.clock(left);
+  }
+  if ($("gy-a")) {
     const f = Math.floor(now / 1200) % 2;
     $("gy-a").classList.toggle("off", f === 1); $("gy-b").classList.toggle("off", f !== 1);
   }
@@ -1228,6 +1266,7 @@ document.addEventListener("click", (e) => {
   const mo = t.closest("[data-mode]"); if (mo) { S.mode = mo.dataset.mode; persist(); return render(); }
   const smo = t.closest("[data-smode]"); if (smo) { S.smode = smo.dataset.smode; persist(); return render(); }
   const gg = t.closest("[data-gymgo]"); if (gg) return startGym(gg.dataset.gymgo);
+  const gt = t.closest("[data-gtab]"); if (gt && G) { G.guide = gt.dataset.gtab; return gyDraw(); }
   const gk = t.closest("[data-gkg]"); if (gk && G) { const inc = RQ.GYM_MAP[G.id].inc; G.kg = Math.max(0, Math.round((G.kg + +gk.dataset.gkg * inc) * 10) / 10); return gyDraw(); }
   const gp = t.closest("[data-grep]"); if (gp && G) { G.reps = Math.max(1, Math.min(30, G.reps + +gp.dataset.grep)); return gyDraw(); }
   const gra = t.closest("[data-grate]");
@@ -1273,6 +1312,8 @@ document.addEventListener("click", (e) => {
     case "startBtn": S = RQ.start(S); persist(); closeAll(); return go("today");
     case "gy-set": return gySet();
     case "gy-end": return gyEnd();
+    case "gy-how": case "gy-how2": if (G) { G.guide = "set"; gyDraw(); } return;
+    case "gy-back": case "gy-back2": if (G) { G.guide = ""; gyDraw(); } return;
     case "gy-plus": if (G && G.restEnd) { G.restEnd += 30e3; G.restLen += 30; G.said = {}; } return gyTick();
     case "gy-skip": if (G) { G.restEnd = 0; gyDraw(); } return;
     case "gy-more": if (G) { G.done = false; G.restEnd = 0; clearInterval(gyTimer); gyTimer = setInterval(gyTick, 250); gyDraw(); } return;
@@ -1351,7 +1392,7 @@ addEventListener("popstate", () => {
   if (isOpen("dialog")) { closeAll(); if (R || SK || G) armBack(); return; }
   if (R) { if (isOpen("dimmer")) { $("dimmer").classList.remove("show"); return armBack(); } return askStop(); }
   if (STR) { strFinish(false); if (isOpen("snack")) armBack(); return; }
-  if (G) { if (G.done) return gyClose(); gyEnd(); if (isOpen("snack")) armBack(); return; }
+  if (G) { if (G.done) return gyClose(); if (G.guide) { G.guide = ""; gyDraw(); return armBack(); } gyEnd(); if (isOpen("snack")) armBack(); return; }
   if (SK) { skFinish(false); if (isOpen("snack")) armBack(); return; }
   if (isOpen("snack")) return closeSnack();
   if (isOpen("result")) { $("result").classList.remove("show"); R_res = null; return go("today"); }

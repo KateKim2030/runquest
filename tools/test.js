@@ -185,6 +185,7 @@ const R6c = { ...R6, gClears: { ...R6.gClears, "2026-11-07": true, "2026-11-08":
 ok(RQ.gymRoutine(R6c, GD).id === "C" && RQ.gymRoutine(R6c, GD).items.map((x) => x.id).join() === "rdl,assist,bench,pushdown", "routine C with barbell: rdl + bench");
 ok(RQ.GYM_ROUTINES.every((r) => r.items.length === 4) && ["reardelt", "crunch", "assist"].every((id) => RQ.GYM_ROUTINES.some((r) => r.items.includes(id))), "new machines each sit in one routine, still 4 moves a day");
 ok(!RQ.gymRoutine(RQ.fresh(), GD).items.some((x) => RQ.GYM_MAP[x.id].level), "beginners never get barbell moves");
+ok(RQ.GYM.every((x) => x.how && ["set", "move", "breath"].every((k) => x.how[k].length >= 2 && x.how[k].every((h) => h.length <= 26))), "every machine has short setup / move / breathing steps");
 // assist pull-up: less help = progress
 const AS = RQ.fresh();
 ok(RQ.isAssist("assist") && !RQ.isAssist("latpull") && RQ.gymSuggest(AS, "assist", GD).kg === 35, "assist starts with plenty of help");
