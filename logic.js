@@ -406,21 +406,70 @@
   const GYM_PARTS = [["legs", "하체"], ["pull", "등 · 어깨 뒤"], ["push", "가슴 · 어깨 · 팔"], ["core", "복근"], ["bar", "바벨 도전"]];
   const GYM_SETS = 3, GYM_LO = 8, GYM_HI = 12, REST_SEC = 90;
   const GYM_SET_XP = 5, GYM_DONE_XP = 10, PR_XP = 20;
-  // 오늘의 헬스 루틴: A → B → C in turn, one step each time a routine is finished (not by date: gym days are irregular)
+  // 오늘의 헬스 루틴: full body every time (legs · push · pull · core), A → B in turn, one step each time a routine is finished
+  // (not by date: gym days are irregular). Full body suits 2-3 gym days a week better than a body-part split.
+  const GYM_SLOTS = ["legs", "push", "pull", "core"];
+  const GYM_SLOT_NAME = { legs: "하체", push: "가슴·어깨", pull: "등", core: "복근" };
   const GYM_ROUTINES = [
-    { id: "A", items: ["legpress", "chestpress", "latpull", "reardelt"] },
-    { id: "B", items: ["legext", "shoulderpress", "seatedrow", "crunch"] },
-    { id: "C", items: ["legcurl", "assist", "chestpress", "pushdown"] },
+    { id: "A", items: ["legpress", "chestpress", "latpull", "crunch"] },
+    { id: "B", items: ["legcurl", "shoulderpress", "seatedrow", "crunch"] },
   ];
-  const BAR_SWAP = { A: { legpress: "bbsquat" }, C: { legcurl: "rdl", chestpress: "bench" } };
+  const BAR_SWAP = { A: { legpress: "bbsquat" }, B: { legcurl: "rdl" } };
+  // Machines that can stand in for each other (busy machine, or one the gym doesn't have). Barbell moves only once unlocked.
+  const SLOT_OF = { bbsquat: "legs", rdl: "legs", bench: "push" };
+  const slotOf = (id) => SLOT_OF[id] || GYM_MAP[id].part;
   const BAR_AFTER = 6; // finished routines before the barbell moves join
   const gymSets = (state, id, day) => state.log.filter((e) => e.kind === "gymset" && (!id || e.gym === id) && (!day || e.day === day));
   const gymClears = (state, before) => Object.keys(state.gClears || {}).filter((d) => !before || d < before).length;
   const barUnlocked = (state, day) => gymClears(state, day) >= BAR_AFTER;
   const gymCleared = (state, day) => !!(state.gClears && state.gClears[day]);
+  // Order: routine's machine → barbell version once unlocked → "always use this one" choice → today's swap.
+  // Which routine is suggested: the one after the last finished routine (old saves stored true, so fall back to counting).
+  function gymNext(state, day) {
+    const c = state.gClears || {}, days = Object.keys(c).filter((d) => d < day).sort(), last = days.length ? c[days[days.length - 1]] : null;
+    const i = GYM_ROUTINES.findIndex((r) => r.id === last);
+    return GYM_ROUTINES[i >= 0 ? (i + 1) % GYM_ROUTINES.length : days.length % GYM_ROUTINES.length].id;
+  }
+  // Today's routine: the one finished today, else the one picked today, else the suggestion.
+  function gymRoutineId(state, day) {
+    const done = state.gClears && state.gClears[day], pick = state.gPick && state.gPick.day === day ? state.gPick.id : null;
+    const has = (id) => GYM_ROUTINES.some((r) => r.id === id);
+    return has(done) ? done : has(pick) ? pick : gymNext(state, day);
+  }
+  // Pick a routine for today (not once it is finished)
+  function pickGym(state, day, id) {
+    if (gymCleared(state, day) || !GYM_ROUTINES.some((r) => r.id === id)) return false;
+    state.gPick = { day, id };
+    return true;
+  }
   function gymRoutine(state, day) {
-    const r = GYM_ROUTINES[gymClears(state, day) % GYM_ROUTINES.length], sw = barUnlocked(state, day) ? BAR_SWAP[r.id] || {} : {};
-    return { id: r.id, items: r.items.map((id0) => { const id = sw[id0] || id0, n = gymSets(state, id, day).length; return { id, sets: n, done: n >= GYM_SETS }; }) };
+    const rid = gymRoutineId(state, day), r = GYM_ROUTINES.find((x) => x.id === rid), bar = barUnlocked(state, day), sw = bar ? BAR_SWAP[r.id] || {} : {};
+    const pref = state.gPref || {}, today = state.gSwap && state.gSwap.day === day ? state.gSwap.map : {};
+    const items = r.items.map((id0, k) => {
+      const key = r.id + ":" + k;
+      const ok = (id) => id && GYM_MAP[id] && (bar || !GYM_MAP[id].level) ? id : null;
+      const base = sw[id0] || id0, id = ok(today[key]) || ok(pref[key]) || base, n = gymSets(state, id, day).length;
+      return { id, key, slot: slotOf(id0), base, swapped: id !== base, sets: n, done: n >= GYM_SETS };
+    });
+    return { id: r.id, items };
+  }
+  // Other machines for one routine spot: same body part, not already in today's routine.
+  function gymAlts(state, day, key) {
+    const r = gymRoutine(state, day), it = r.items.find((x) => x.key === key);
+    if (!it) return [];
+    const taken = new Set(r.items.map((x) => x.id)), bar = barUnlocked(state, day);
+    return GYM.filter((x) => slotOf(x.id) === it.slot && !taken.has(x.id) && (bar || !x.level)).map((x) => x.id);
+  }
+  // Swap a routine spot for today; keep = also next time. Choosing the routine's own machine undoes both.
+  function swapGym(state, day, key, id, keep) {
+    const map = state.gSwap && state.gSwap.day === day ? { ...state.gSwap.map } : {};
+    const it = gymRoutine({ ...state, gSwap: null, gPref: {} }, day).items.find((x) => x.key === key);
+    if (!it || !GYM_MAP[id]) return false;
+    const pref = { ...(state.gPref || {}) };
+    if (id === it.base) { delete map[key]; delete pref[key]; }
+    else { map[key] = id; if (keep) pref[key] = id; else if (pref[key] && pref[key] !== id) delete pref[key]; }
+    state.gSwap = { day, map }; state.gPref = pref;
+    return true;
   }
   // 어시스트 풀업: the machine pushes you up, so LESS weight is harder (0kg = a real pull-up).
   const isAssist = (id) => !!(GYM_MAP[id] && GYM_MAP[id].assist);
@@ -465,7 +514,7 @@
     VOL_STEPS.forEach((v) => { if (vol0 < v && vol >= v) { out.badges.push(v); out.xp += BADGE_XP; } });
     out.routine = gymRoutine(state, today);
     if (out.routine.items.every((it) => it.done) && !gymCleared(state, today)) {
-      state.gClears = { ...(state.gClears || {}), [today]: true };
+      state.gClears = { ...(state.gClears || {}), [today]: out.routine.id };
       out.questClear = true; out.xp += QUEST_XP;
     }
     state.log[state.log.length - 1].xp = out.xp;
@@ -474,6 +523,18 @@
     return out;
   }
   // Undo the last set of this exercise (typo in weight or reps). Bonuses it gave go away with it.
+  // Quick record: n sets of the same weight × reps typed in after doing them (about 2 minutes a set with rest).
+  const QUICK_SET_SEC = 120;
+  function addGymSets(state, id, kg, reps, n, today) {
+    const out = { xp: 0, pr: false, badges: [], questClear: false, levelUp: false, exDone: false, sets: 0 };
+    n = Math.max(1, Math.min(10, Math.round(n)));
+    for (let i = 0; i < n; i++) {
+      const o = addGymSet(state, id, kg, reps, QUICK_SET_SEC, today);
+      out.xp += o.xp; out.pr = out.pr || o.pr; out.badges.push(...o.badges);
+      out.questClear = out.questClear || o.questClear; out.levelUp = out.levelUp || o.levelUp; out.exDone = out.exDone || o.exDone; out.sets = o.set;
+    }
+    return out;
+  }
   function undoGymSet(state, id, today) {
     for (let i = state.log.length - 1; i >= 0; i--) {
       const e = state.log[i];
@@ -600,8 +661,8 @@
 
   const API = { KEY, GOAL_MIN, WORLDS, STAGES, NAMES, totalSec, runSec, runCount, xpFor, dayKey, addDays, mondayOf,
     LADDER, WALKS, planOf, TM_SPEED, TM_SLOTS, TM_MIN, TM_MAX, TREADMILL, TM_MAP, TM_XP_PER_MIN, tmSpeed, setTmSpeed, tmName, tmSetting, tmAnnounce, fmtKmh, tmSchedule, tmLabel, addTreadmill, lastTreadmill, migrate, finishPlan, ratePlan, longestRun,
-    GYM, GYM_MAP, GYM_PARTS, isAssist, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, BAR_AFTER, VOL_STEPS,
-    gymSets, gymClears, barUnlocked, gymCleared, gymRoutine, gymBest, gymLast, gymSuggest, gymVolume, tons, addGymSet, undoGymSet, rateGym, strengthToday,
+    GYM, GYM_MAP, GYM_PARTS, isAssist, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, gymNext, gymRoutineId, pickGym, GYM_SLOTS, GYM_SLOT_NAME, slotOf, gymAlts, swapGym, BAR_AFTER, VOL_STEPS,
+    gymSets, gymClears, barUnlocked, gymCleared, gymRoutine, gymBest, gymLast, gymSuggest, gymVolume, tons, addGymSet, addGymSets, QUICK_SET_SEC, undoGymSet, rateGym, strengthToday,
     STRETCH, ROUTINES, ROUTINE, STRETCH_PARTS, STRETCH_ONE_XP, routineOf, isOne, PREP, PREP_NEW, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
     SNACKS, SNACK, SNACK_XP, QUEST_XP, BADGE_XP, BADGE_STEPS, strengthQuest, questCleared, snackTotal, badgeLabel, badgesFor, allBadges, rateSnack, SPEEDS, snackSpeed, setSnackSpeed, tempoOf, snackN, setSnackN, snackLabel, addSnack, snacksOn, koNum, activeDays,
     reachedCooldown, exportData, importData,

@@ -149,7 +149,7 @@ ok(RQ.stretchesOn(SS, "2026-11-12") === 1 && RQ.minutesOn(SS, "2026-11-12") === 
 const G = RQ.fresh(), GD = "2026-12-08";
 ok(RQ.GYM.length === 15 && RQ.GYM.filter((x) => x.level === "hard").length === 3 && RQ.GYM.every((x) => x.kg > 0 && x.inc > 0), "15 gym moves, 3 barbell 도전");
 let gr = RQ.gymRoutine(G, GD);
-ok(gr.id === "A" && gr.items.map((x) => x.id).join() === "legpress,chestpress,latpull,reardelt", "first gym day = routine A");
+ok(gr.id === "A" && gr.items.map((x) => x.id).join() === "legpress,chestpress,latpull,crunch", "first gym day = full-body routine A");
 ok(RQ.gymSuggest(G, "legpress", GD).kg === 40 && RQ.gymSuggest(G, "legpress", GD).why === "first", "first time: light start weight");
 let gs = RQ.addGymSet(G, "legpress", 40, 12, 60, GD);
 ok(gs.set === 1 && gs.xp === 5 && !gs.exDone && RQ.minutesOn(G, GD) === 1, "one set +5xp, time counts");
@@ -184,10 +184,10 @@ ok(RQ.undoGymSet(R1, RQ.gymRoutine(R1, GD).items[3].id, GD) && !RQ.gymCleared(R1
 ok(RQ.strengthToday(RQ.fresh(), GD).kind === "gym", "gym tab in use -> gym routine ring");
 ok(RQ.strengthToday({ ...RQ.fresh(), smode: "body" }, GD).kind === "body", "bodyweight tab in use -> bodyweight quest ring");
 const R6 = RQ.fresh(); R6.gClears = {}; for (let i = 0; i < 6; i++) R6.gClears["2026-11-0" + (i + 1)] = true;
-ok(RQ.barUnlocked(R6, GD) && RQ.gymRoutine(R6, GD).items.map((x) => x.id).join() === "bbsquat,chestpress,latpull,reardelt", "after 6 routines the barbell joins routine A");
-const R6c = { ...R6, gClears: { ...R6.gClears, "2026-11-07": true, "2026-11-08": true } };
-ok(RQ.gymRoutine(R6c, GD).id === "C" && RQ.gymRoutine(R6c, GD).items.map((x) => x.id).join() === "rdl,assist,bench,pushdown", "routine C with barbell: rdl + bench");
-ok(RQ.GYM_ROUTINES.every((r) => r.items.length === 4) && ["reardelt", "crunch", "assist"].every((id) => RQ.GYM_ROUTINES.some((r) => r.items.includes(id))), "new machines each sit in one routine, still 4 moves a day");
+ok(RQ.barUnlocked(R6, GD) && RQ.gymRoutine(R6, GD).items.map((x) => x.id).join() === "bbsquat,chestpress,latpull,crunch", "after 6 routines the barbell joins routine A");
+const R6c = { ...R6, gClears: { ...R6.gClears, "2026-11-07": true } };
+ok(RQ.gymRoutine(R6c, GD).id === "B" && RQ.gymRoutine(R6c, GD).items.map((x) => x.id).join() === "rdl,shoulderpress,seatedrow,crunch", "routine B with barbell: rdl");
+ok(RQ.GYM_ROUTINES.every((r) => r.items.length === 4 && r.items.map(RQ.slotOf).join() === RQ.GYM_SLOTS.join()), "every routine is full body: legs, push, pull, core");
 ok(!RQ.gymRoutine(RQ.fresh(), GD).items.some((x) => RQ.GYM_MAP[x.id].level), "beginners never get barbell moves");
 ok(RQ.GYM.every((x) => x.how && ["set", "move", "breath"].every((k) => x.how[k].length >= 2 && x.how[k].every((h) => h.length <= 26))), "every machine has short setup / move / breathing steps");
 // assist pull-up: less help = progress
@@ -228,6 +228,36 @@ const tr1 = RQ.addTreadmill(TR, "tm:hill", 25, 2.1, 180, "2026-12-27");
 ok(tr1.xp === 25 * RQ.TM_XP_PER_MIN && TR.log[0].km === 2.1 && TR.log[0].kcal === 180 && RQ.minutesOn(TR, "2026-12-27") === 25 && tr1.kmMore === null, "treadmill record after the workout");
 const tr2 = RQ.addTreadmill(TR, "tm:hill", 25, 2.35, 0, "2026-12-29");
 ok(tr2.kmMore === 0.25 && TR.log[1].kcal === undefined && RQ.tmLabel("tm:hill") === "경사 걷기" && RQ.tmLabel("tm:free") === "자유 운동", "treadmill record compares with last time");
+
+// swapping a busy machine
+const SW = RQ.fresh(), SD = "2026-12-28";
+const altsP = RQ.gymAlts(SW, SD, "A:1");
+ok(altsP.includes("shoulderpress") && altsP.includes("pushdown") && !altsP.includes("chestpress") && !altsP.includes("bench") && RQ.gymAlts(SW, SD, "A:3").length === 0, "alternatives: same body part, no barbell yet, core has none");
+ok(RQ.swapGym(SW, SD, "A:1", "shoulderpress", false) && RQ.gymRoutine(SW, SD).items[1].id === "shoulderpress" && RQ.gymRoutine(SW, SD).items[1].swapped, "swap for today");
+ok(RQ.gymRoutine(SW, "2026-12-29").items[1].id === "chestpress", "a today-only swap is gone the next day");
+RQ.swapGym(SW, SD, "A:2", "assist", true);
+ok(RQ.gymRoutine(SW, "2026-12-30").items[2].id === "assist", "keep = next time too");
+RQ.swapGym(SW, SD, "A:2", "latpull", false);
+ok(RQ.gymRoutine(SW, "2026-12-30").items[2].id === "latpull" && !RQ.gymRoutine(SW, SD).items[2].swapped, "picking the routine's machine undoes the swap");
+RQ.gymRoutine(SW, SD).items.forEach((it) => { for (let i = 0; i < 3; i++) RQ.addGymSet(SW, it.id, 20, 10, 90, SD); });
+ok(RQ.gymCleared(SW, SD), "a routine with a swapped machine still clears");
+
+// picking the routine each day
+const PK = RQ.fresh(), P1 = "2026-12-28", P2 = "2026-12-30", P3 = "2027-01-01";
+ok(RQ.gymNext(PK, P1) === "A" && RQ.pickGym(PK, P1, "B") && RQ.gymRoutine(PK, P1).id === "B" && RQ.gymRoutine(PK, P2).id === "A", "pick B today; the pick is for today only");
+RQ.gymRoutine(PK, P1).items.forEach((it) => { for (let i = 0; i < 3; i++) RQ.addGymSet(PK, it.id, 20, 10, 90, P1); });
+ok(PK.gClears[P1] === "B" && RQ.gymNext(PK, P2) === "A" && !RQ.pickGym(PK, P1, "A") && RQ.gymRoutine(PK, P1).id === "B", "after finishing B the next suggestion is A; a finished day can't switch");
+RQ.pickGym(PK, P2, "B"); RQ.gymRoutine(PK, P2).items.forEach((it) => { for (let i = 0; i < 3; i++) RQ.addGymSet(PK, it.id, 20, 10, 90, P2); });
+ok(RQ.gymNext(PK, P3) === "A", "B twice in a row -> A is suggested");
+ok(RQ.gymNext({ ...RQ.fresh(), gClears: { "2026-11-01": true } }, P1) === "B", "old saves (true) still rotate by count");
+
+// quick record: weight x reps x sets in one go
+const QK = RQ.fresh(), QKD = "2026-12-28";
+const q1 = RQ.addGymSets(QK, "legpress", 40, 12, 3, QKD);
+ok(q1.sets === 3 && q1.exDone && RQ.gymSets(QK, "legpress", QKD).length === 3 && RQ.minutesOn(QK, QKD) === 6 && q1.xp === 3 * RQ.GYM_SET_XP + RQ.GYM_DONE_XP + RQ.BADGE_XP && q1.badges[0] === 1000, "3 sets typed in at once: done, 6 minutes, XP");
+RQ.gymRoutine(QK, QKD).items.slice(1).forEach((it) => RQ.addGymSets(QK, it.id, 20, 10, 3, QKD));
+ok(RQ.gymCleared(QK, QKD) && RQ.gymSuggest(QK, "legpress", "2026-12-30").kg === 45, "quick records clear the routine and feed the next weight");
+ok(RQ.addGymSets(RQ.fresh(), "crunch", 15, 10, 99, QKD).sets === 10, "at most 10 sets at once");
 
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
