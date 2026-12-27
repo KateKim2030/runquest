@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ECEEF2">
+<meta name="theme-color" content="#0F1628">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="운동퀘스트">
 <title>운동퀘스트 · 헬스·걷기·달리기·스트레칭</title>
@@ -566,6 +566,54 @@ nav .ic rect { fill: currentColor; }
 .soon { border: 2px dashed var(--line); background: none; }
 .soon-tag { display: inline-block; background: var(--quest); color: var(--run); border-radius: 99px; font-size: 12px; font-weight: 800; padding: 2px 9px; margin-bottom: 6px; }
 .soon ul { margin: 10px 0 0; padding-left: 20px; color: var(--soft); font-size: 15px; line-height: 1.6; }
+/* ===== night sky theme (2026-12-27): deep navy, calm teal, soft gold stars. Pictures keep light wells so their outlines read. ===== */
+:root {
+  --bg: #0F1628; --bg2: #18223A; --card: #212C47; --line: #2B3756; --ink: #E7ECF5; --soft: #A6B1C9; --dim: #6F7B98;
+  --run: #2C8C84; --run-d: #1D5F5A; --hi: #6CCBBF; --walk: #26334F; --walk-d: #3A4A6E; --fast: #D9BE6E; --fast-d: #A88F48;
+  --warm: #3A4766; --warm-d: #2B3756; --gold: #D9BE6E; --gold-d: #A88F48; --lime: #D9BE6E;
+  --edge: #2B3756; --nav: #131B30f2; --quest: #1D2A44; --paused: #3A4766; --sel: #1D2A44;
+  --on-run: #ffffff; --on-walk: #E7ECF5; --on-fast: #141B2E; --on-gold: #141B2E; --on-warm: #E7ECF5;
+  --pic: #C9D4E6; --dark: #141B2E;
+}
+body { background: radial-gradient(1.4px 1.4px at 12% 6%, #ffffff55 60%, transparent 62%), radial-gradient(1.2px 1.2px at 78% 3%, #ffffff44 60%, transparent 62%), radial-gradient(1.6px 1.6px at 92% 12%, #ffffff33 60%, transparent 62%), var(--bg) no-repeat; }
+.card, .sn, .tile, .gy-step, .one-grid button { background: var(--bg2); box-shadow: 0 0 0 1px var(--line); }
+.eyebrow, .ringrow .eyebrow, .logo b, .streak b, .chip b, .gy-info b, .sk-cue, .clear-title, .gy-step button, .stepper button { color: var(--hi); }
+/* light wells behind line drawings */
+.qrow .mi, .sn .pic, .sk-pic, .gy-pic, .rt-pics .mi, .one-grid .mi, .gh-pic { background: var(--pic); }
+/* gold things carry dark text */
+.lvbadge, .qrow .ok, .medal.on, .rt-done, .one-grid .mi .ok, .ladder button.done, .soon-tag { background: var(--gold); color: var(--dark); }
+.pr::before, .weekdots i.str::after { background: var(--gold); }
+/* light-on-dark pairs that used ink as a fill */
+.world-ban .em, .sn .cnt, .rt-pics .mi em, .gd-n, .gh-play, .pr, .gy-rest, .bbar i, .sk-bar i { background: var(--run); color: #fff; }
+.gy-rest .sk-bar i { background: var(--gold); }
+.qcard.clear .qhead { background: var(--run-d); }
+.qcard .qhead .eyebrow { color: #CFEFEA; }
+.sn .tag { background: var(--dark); color: var(--gold); }
+.logo-mark { background: var(--card); color: var(--hi); }
+/* home category bar */
+.modes { background: var(--bg2); box-shadow: 0 0 0 1px var(--line); }
+.mode { color: var(--soft); }
+.mode .mi { background: var(--card); color: var(--hi); }
+.mode[aria-pressed="true"] { background: var(--run); color: #fff; }
+.mode[aria-pressed="true"] .mi { background: #ffffff22; color: #fff; }
+.smodes { background: var(--bg2); box-shadow: 0 0 0 1px var(--line); }
+.smodes button { color: var(--soft); }
+/* soft buttons */
+.btn.green, .qrow .go { background: var(--walk); color: var(--hi); box-shadow: 0 0 0 1px var(--walk-d); }
+.btn.ghost, .sk-done .btn.green, #resDone { background: var(--card); color: var(--ink); }
+.xpbar { background: var(--card); } .xpbar i { background: var(--hi); }
+.weekdots i { background: var(--card); color: var(--soft); }
+.weekdots i.on { background: var(--run); color: #fff; }
+.weekdots i.today { outline-color: var(--gold); }
+.goal2 i[style*="--ink"] { background: var(--hi) !important; }
+nav { background: var(--nav); box-shadow: 0 -1px 0 var(--line); }
+nav button { color: var(--dim); }
+nav button.on { background: var(--run); color: #fff; }
+.rs-btns .btn { background: var(--bg2); color: var(--ink); }
+.st-dots i.cur { outline-color: var(--ink); }
+.warn { background: var(--quest); border-color: var(--walk-d); }
+.soon { background: none; box-shadow: none; border-color: var(--walk-d); }
+input, select, textarea { background: var(--card); color: var(--ink); border-color: var(--line); }
 </style>
 </head>
 <body>
