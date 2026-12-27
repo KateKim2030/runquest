@@ -206,5 +206,28 @@ const V = RQ.fresh();
 gs = RQ.addGymSet(V, "legpress", 100, 10, 60, GD);
 ok(gs.badges.join() === "1000" && RQ.tons(RQ.gymVolume(V)) === "1톤", "1 ton lifted -> badge");
 
+// ---------- treadmill courses ----------
+RQ.TREADMILL.forEach((c) => { const p = RQ.planOf("tm:" + c.id); const m = RQ.totalSec(p) / 60;
+  ok(p.kind === "tm" && m >= 20 && m <= 31 && p.segs[0][0] === "warm" && p.segs[p.segs.length - 1][0] === "cool" && p.segs.every((x) => x.length === 4 && RQ.TM_SPEED[x[2]] && x[3] >= 0 && x[3] <= 12), "treadmill course " + c.id + " is well formed"); });
+ok(RQ.planOf("tm:nope").kind === "run", "unknown treadmill course falls back");
+const TS = RQ.fresh();
+ok(RQ.tmSpeed(TS, "run") === 8 && RQ.setTmSpeed(TS, "run", 8.5) === 8.5 && RQ.tmSpeed(TS, "run") === 8.5 && RQ.tmSpeed(TS, "walk") === 5, "treadmill speed is per user");
+ok(RQ.setTmSpeed(TS, "walk", 99) === RQ.TM_MAX && RQ.setTmSpeed(TS, "walk", 0) === RQ.TM_MIN, "treadmill speed is clamped");
+const py = RQ.planOf("tm:pyramid").segs;
+ok(RQ.tmAnnounce(RQ.fresh(), py, 0) === "준비 걷기 3분. 속도 5.0, 경사 1로 맞춰요.", "treadmill first cue sets speed and incline");
+ok(RQ.tmAnnounce(RQ.fresh(), py, 3) === "경사 걷기 2분. 경사 6으로 바꿔요.", "treadmill cue says only what changes, with 으로");
+const tmOut = RQ.finishPlan(TS, "tm:hill", 1500, true, "2026-12-27");
+ok(tmOut.xp === RQ.planOf("tm:hill").xp && TS.log[TS.log.length - 1].kind === "tm" && RQ.minutesOn(TS, "2026-12-27") === 25 && TS.runTop === 0, "finished treadmill course: XP, minutes, ladder untouched");
+
+const sch = RQ.tmSchedule(RQ.planOf("tm:pyramid").segs);
+ok(sch[0][0] === 0 && sch[1][0] === 180 && sch[1][3] === 2 && sch[sch.length - 1][1] === "끝" && sch[sch.length - 1][0] === 24 * 60 && sch.length === 12, "pyramid clock sheet: a row per incline change");
+const schB = RQ.tmSchedule(RQ.planOf("tm:brisk").segs);
+ok(schB.length === 4 && schB[1][0] === 180 && schB[2][1] === "마무리 걷기", "brisk clock sheet: warm, brisk, cool, end");
+const TR = RQ.fresh();
+const tr1 = RQ.addTreadmill(TR, "tm:hill", 25, 2.1, 180, "2026-12-27");
+ok(tr1.xp === 25 * RQ.TM_XP_PER_MIN && TR.log[0].km === 2.1 && TR.log[0].kcal === 180 && RQ.minutesOn(TR, "2026-12-27") === 25 && tr1.kmMore === null, "treadmill record after the workout");
+const tr2 = RQ.addTreadmill(TR, "tm:hill", 25, 2.35, 0, "2026-12-29");
+ok(tr2.kmMore === 0.25 && TR.log[1].kcal === undefined && RQ.tmLabel("tm:hill") === "경사 걷기" && RQ.tmLabel("tm:free") === "자유 운동", "treadmill record compares with last time");
+
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

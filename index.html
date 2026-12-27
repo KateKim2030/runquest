@@ -563,6 +563,23 @@ nav .ic rect { fill: currentColor; }
 .mode .mi { width: 48px; height: 48px; }
 .mode .mi svg { width: 32px; height: 32px; }
 .mode b { font-size: 14px; letter-spacing: -.7px; white-space: normal; line-height: 1.15; word-break: keep-all; }
+.tm-table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 19px; }
+.tm-table th { font-size: 13px; color: var(--soft); font-weight: 600; text-align: left; padding: 0 6px 6px; }
+.tm-table td { padding: 11px 6px; border-top: 1px solid var(--line); }
+.tm-table td:first-child { font-family: var(--num); font-size: 24px; font-weight: 600; color: var(--hi); width: 74px; }
+.tm-table td b { font-family: var(--num); font-size: 24px; font-weight: 600; }
+.tm-table tr.end td { color: var(--soft); font-size: 16px; }
+.tm-table tr.end td:first-child { color: var(--gold); }
+.tm-in { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+.tm-in span { width: 58px; font-size: 17px; }
+.tm-in input { flex: 1; min-width: 0; font: 600 24px var(--num); padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.tm-in em { font-style: normal; color: var(--soft); width: 36px; }
+.tm-sp { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.tm-sp:last-of-type { border-bottom: 0; }
+.tm-sp span { flex: 1; font-size: 17px; }
+.tm-sp button { width: 44px; height: 44px; border-radius: 50%; background: var(--walk); color: var(--hi); font-size: 24px; font-family: var(--num); }
+.tm-sp b { font-family: var(--num); font-weight: 500; font-size: 26px; min-width: 64px; text-align: center; }
+.rs-count.tm { font-size: 26px; font-weight: 800; background: #ffffff1f; border-radius: 99px; display: inline-block; padding: 6px 16px 5px; }
 .soon { border: 2px dashed var(--line); background: none; }
 .soon-tag { display: inline-block; background: var(--quest); color: var(--run); border-radius: 99px; font-size: 12px; font-weight: 800; padding: 2px 9px; margin-bottom: 6px; }
 .soon ul { margin: 10px 0 0; padding-left: 20px; color: var(--soft); font-size: 15px; line-height: 1.6; }
@@ -752,6 +769,39 @@ function openPlan(key) {
   $("sheet").classList.add("show"); armBack();
 }
 
+// Big clock sheet: follow the treadmill's own timer. The screen stays on while it is open.
+function openTmSheet(id) {
+  const c = RQ.TM_MAP[id], p = RQ.planOf("tm:" + id), rows = RQ.tmSchedule(c.segs);
+  $("sheetbox").innerHTML = '<div class="eyebrow">TREADMILL · 약 ' + mins(RQ.totalSec(p)) + "</div><h2>" + esc(c.name) + '</h2><div class="sub">러닝머신 시계가 이 시각이 되면 속도·경사를 바꿔요. 화면은 켜진 채로 있어요.</div>' +
+    '<table class="tm-table"><thead><tr><th>시계</th><th>할 일</th><th>속도</th><th>경사</th></tr></thead><tbody>' +
+    rows.map((r) => r[2] ? "<tr><td>" + RQ.clock(r[0]) + "</td><td>" + esc(r[1]) + "</td><td><b>" + RQ.fmtKmh(RQ.tmSpeed(S, r[2])) + "</b></td><td><b>" + r[3] + "</b></td></tr>"
+      : '<tr class="end"><td>' + RQ.clock(r[0]) + '</td><td colspan="3">끝! 천천히 멈추고 내려와요</td></tr>').join("") + "</tbody></table>" +
+    '<button class="btn" data-tmlog="' + p.key + '">✓ 했어요 · 기록하기</button><button class="link" data-plan="' + p.key + '">음성 안내 받으며 하기</button>';
+  $("sheet").classList.add("show"); armBack(); wake();
+}
+// After the workout: numbers from the treadmill's screen. Time is filled in with the course length.
+function openTmLog(plan) {
+  const free = plan === "tm:free", p = free ? null : RQ.planOf(plan), prev = RQ.lastTreadmill(S, plan);
+  const min = prev ? Math.round(prev.sec / 60) : p ? Math.round(RQ.totalSec(p) / 60) : 30;
+  $("sheetbox").innerHTML = '<div class="eyebrow">TREADMILL RECORD</div><h2>' + esc(RQ.tmLabel(plan)) + ' 기록</h2><div class="sub">러닝머신 화면에 뜬 숫자를 적어요. 거리·칼로리는 비워 둬도 돼요.' +
+    (prev ? "<br>지난번(" + md(prev.day) + "): " + Math.round(prev.sec / 60) + "분" + (prev.km ? " · " + prev.km + "km" : "") + (prev.kcal ? " · " + prev.kcal + "kcal" : "") : "") + "</div>" +
+    '<label class="tm-in"><span>시간</span><input id="tm-min" type="number" inputmode="numeric" min="1" max="180" value="' + min + '"><em>분</em></label>' +
+    '<label class="tm-in"><span>거리</span><input id="tm-km" type="number" inputmode="decimal" step="0.01" min="0" placeholder="예: 2.35"><em>km</em></label>' +
+    '<label class="tm-in"><span>칼로리</span><input id="tm-kcal" type="number" inputmode="numeric" min="0" placeholder="예: 180"><em>kcal</em></label>' +
+    '<button class="btn" id="tmSave" data-p="' + plan + '">저장하기</button><button class="btn ghost" data-close style="margin-top:10px">닫기</button>';
+  $("sheet").classList.add("show"); armBack();
+}
+function saveTmLog(plan) {
+  const min = +$("tm-min").value, km = +$("tm-km").value || 0, kcal = +$("tm-kcal").value || 0;
+  if (!(min >= 1)) { $("tm-min").focus(); return; }
+  const out = RQ.addTreadmill(S, plan, min, km, kcal, today()); persist(); closeAll(); render();
+  const L = RQ.level(S.xp);
+  dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">기록했어요!</h2><p style="text-align:center">' + esc(RQ.tmLabel(plan)) + " · " + Math.round(out.entry.sec / 60) + "분" + (out.entry.km ? " · " + out.entry.km + "km" : "") +
+    "<br><b style=\"color:var(--hi);font-size:22px\">+" + out.xp + " XP</b>" + (out.levelUp ? "<br>🎉 레벨 업! 이제 Lv." + L.lv : "") +
+    (out.kmMore > 0 ? "<br>지난번보다 <b>" + out.kmMore + "km</b> 더 갔어요!" : out.kmMore === 0 ? "<br>지난번과 같은 거리예요." : "") + "</p>" +
+    '<button class="btn green" data-stretchgo="afterrun">운동 후 스트레칭 ' + stretchMin("afterrun") + '분</button><div style="height:10px"></div><button class="btn ghost" data-close>확인</button>');
+}
+
 // ---------------- 근력: 헬스장 기구 | 맨몸 ----------------
 const fmtKg = (kg, id) => (id && RQ.isAssist(id) ? (kg > 0 ? "보조 " + Math.round(kg * 10) / 10 + "kg" : "보조 없이") : Math.round(kg * 10) / 10 + "kg");
 const md = (day) => +day.split("-")[1] + "/" + +day.split("-")[2];
@@ -766,17 +816,47 @@ function setHomeMode(m) {
 }
 // 헬스: 기구 | 러닝머신
 function viewGymTab() {
-  const gm = S.gmode === "treadmill" ? "treadmill" : "machine";
-  return '<div class="smodes" role="group" aria-label="헬스 운동 종류">' + [["machine", "기구"], ["treadmill", "러닝머신"]].map((m) =>
+  const gm = S.gmode === "machine" ? "machine" : "treadmill";
+  return '<div class="smodes" role="group" aria-label="헬스 운동 종류">' + [["treadmill", "러닝머신"], ["machine", "기구"]].map((m) =>
     '<button data-gmode="' + m[0] + '" aria-pressed="' + (gm === m[0]) + '">' + m[1] + "</button>").join("") + "</div>" + (gm === "machine" ? viewGym() : viewTreadmill());
 }
 function soonCard(eyebrow, title, desc, items, extra) {
   return '<div class="card soon"><span class="soon-tag">준비 중</span><div class="eyebrow">' + eyebrow + '</div><h2 style="font-size:25px">' + title + '</h2><div class="sub">' + desc + "</div>" +
     "<ul>" + items.map((x) => "<li>" + x + "</li>").join("") + "</ul>" + (extra || "") + "</div>";
 }
+// ---------------- 러닝머신 코스 ----------------
+const tmSet = (sg) => RQ.fmtKmh(RQ.tmSpeed(S, sg[2])) + "km/h · 경사 " + sg[3];
+// "준비 걷기 3분 (5.0km/h · 경사 1) → 2분마다 경사 2→4→…→2 (5.0km/h) → 마무리 걷기 3분"
+function tmDescribe(segs) {
+  const core = segs.slice(1, -1), out = [RQ.tmName(segs[0]) + " " + RQ.fmtSay(segs[0][1]) + " (" + tmSet(segs[0]) + ")"];
+  const on = core[0], rest = core[1];
+  const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
+  const isReps = rest && core.length % 2 === 1 && core.length > 1 && core.every((x, i) => same(x, i % 2 ? rest : on));
+  const ladder = core.length > 2 && core.every((x) => x[1] === on[1] && x[2] === on[2]) && core.some((x) => x[3] !== on[3]);
+  if (isReps) out.push(RQ.tmName(on) + " " + RQ.fmtSay(on[1]) + " (" + tmSet(on) + ") " + ((core.length + 1) / 2) + "번, 사이마다 " + RQ.tmName(rest) + " " + RQ.fmtSay(rest[1]) + " (" + tmSet(rest) + ")");
+  else if (ladder) out.push(RQ.fmtSay(on[1]) + "마다 경사 " + core.map((x) => x[3]).join("→") + " (" + RQ.fmtKmh(RQ.tmSpeed(S, on[2])) + "km/h)");
+  else core.forEach((x) => out.push(RQ.tmName(x) + " " + RQ.fmtSay(x[1]) + " (" + tmSet(x) + ")"));
+  out.push(RQ.tmName(segs[segs.length - 1]) + " " + RQ.fmtSay(segs[segs.length - 1][1]));
+  return out.join(" → ");
+}
 function viewTreadmill() {
-  return soonCard("TREADMILL", "러닝머신", "곧 이런 걸 넣을 거예요.", ["구간마다 속도·경사 음성 안내", "경사 걷기 · 경사 피라미드 · 인터벌 코스", "러닝머신 화면의 거리·칼로리 기록"],
-    '<div class="sub" style="margin-top:12px">그전까지는 <b style="color:var(--ink)">걷기·러닝</b>의 단계를 러닝머신에서 해도 돼요.</div><div style="height:10px"></div><button class="btn ghost" data-mode="cardio">걷기·러닝 단계 보기</button>');
+  const t = today(), done = new Set(S.log.filter((e) => e.day === t && e.kind === "tm" && e.done).map((e) => e.plan));
+  let h = '<div class="sub" style="margin:0 4px 12px">코스를 고르면 <b style="color:var(--ink)">러닝머신 시계 기준 시각표</b>가 떠요. 시계를 보며 속도·경사를 바꾸고, 끝나면 러닝머신 화면의 숫자를 적어요. 안전 클립은 옷에 꽂고 시작해요.</div>';
+  const lastAny = [...S.log].reverse().find((e) => e.kind === "tm" && e.km);
+  h += '<div class="card"><div class="eyebrow">FREE RUN</div><h2 style="font-size:23px">코스 없이 했어요</h2><div class="sub">러닝머신을 마음대로 했다면 시간·거리만 적어요.' +
+    (lastAny ? " 지난번(" + md(lastAny.day) + "): " + Math.round(lastAny.sec / 60) + "분 · " + lastAny.km + "km" : "") + '</div><div style="height:12px"></div><button class="btn ghost" data-tmlog="tm:free">✎ 기록하기</button></div>';
+  h += RQ.TREADMILL.map((c) => {
+    const p = RQ.planOf("tm:" + c.id), topInc = Math.max(...c.segs.map((x) => x[3])), topSp = Math.max(...c.segs.map((x) => RQ.tmSpeed(S, x[2])));
+    return '<div class="card">' + (done.has(p.key) ? '<span class="rt-done">오늘 ✓</span>' : "") + '<div class="eyebrow">TREADMILL · ' + c.level + " · 약 " + mins(RQ.totalSec(p)) + "</div>" +
+      '<h2 style="font-size:25px">' + esc(c.name) + '</h2><div class="sub">' + esc(c.desc) + "</div>" +
+      '<div class="chips"><span class="chip">최고 속도 <b>' + RQ.fmtKmh(topSp) + '</b></span><span class="chip">최고 경사 <b>' + topInc + '</b></span><span class="chip">보상 <b>+' + p.xp + " XP</b></span></div>" +
+      strip(p.segs) + '<p class="desc">' + esc(tmDescribe(p.segs)) + "</p>" +
+      '<div class="rt-btns"><button class="btn ghost" data-tmlog="' + p.key + '">✎ 기록하기</button><button class="btn" data-tmsheet="' + c.id + '">시각표 보기</button></div></div>';
+  }).join("");
+  h += '<div class="card"><div class="eyebrow">MY SPEED</div><h2 style="font-size:23px">내 속도 (km/h)</h2><div class="sub">모든 코스가 이 속도를 써요. 너무 쉽거나 힘들면 0.5씩 바꿔요.</div>' +
+    RQ.TM_SLOTS.map(([slot, label]) => '<div class="tm-sp"><span>' + label + '</span><button data-tmsp="' + slot + '" data-d="-0.5" aria-label="' + label + ' 느리게">−</button><b>' + RQ.fmtKmh(RQ.tmSpeed(S, slot)) + '</b><button data-tmsp="' + slot + '" data-d="0.5" aria-label="' + label + ' 빠르게">+</button></div>').join("") +
+    '<div class="sub" style="margin-top:10px">경사는 러닝머신의 경사(%) 버튼 숫자예요. 손잡이를 잡지 않고 팔을 흔들어야 효과가 커요.</div></div>';
+  return h;
 }
 // 홈트: 맨몸 운동 (지금 있는 근력 퀘스트·틈새 운동)
 function viewHome() {
@@ -967,6 +1047,7 @@ function viewLog() {
     const [, m, d] = e.day.split("-");
     if (e.kind === "stretch") return '<div class="rec"><span class="when">' + +e.day.split("-")[1] + "/" + +e.day.split("-")[2] + '</span><span class="what">' + (e.done ? "◆ " : "◇ ") + "스트레칭 · " + esc((RQ.routineOf(e.routine) || {}).name || "") + '</span><span class="t">' + (e.sec < 60 ? e.sec + "초" : Math.round(e.sec / 60) + "분") + "</span></div>";
     if (e.kind === "gymset") return '<div class="rec"><span class="when">' + md(e.day) + '</span><span class="what">🏋 ' + esc(RQ.GYM_MAP[e.gym].name) + " " + setsText(e.sets) + '</span><span class="t">' + e.sets.length + "세트</span></div>";
+    if (e.kind === "tm") return '<div class="rec"><span class="when">' + md(e.day) + '</span><span class="what">' + (e.done ? "🏃 " : "⏸ ") + "러닝머신 · " + esc(RQ.tmLabel(e.plan)) + (e.km ? " · " + e.km + "km" : "") + (e.done ? "" : " 중간에 멈춤") + '</span><span class="t">' + Math.round(e.sec / 60) + "분</span></div>";
     if (e.kind === "run" || e.kind === "walk") { const pp = RQ.planOf(e.plan);
       return '<div class="rec"><span class="when">' + md(e.day) + '</span><span class="what">' + (e.kind === "walk" ? (e.done ? "🚶 " : "⏸ ") + pp.title : (e.done ? "★ 달리기 " : "⏸ 달리기 ") + pp.short + (e.done ? " 클리어" : " 중간에 멈춤")) + " " + (rateIc[e.rating] || "") + '</span><span class="t">' + Math.round(e.sec / 60) + "분</span></div>"; }
     if (e.kind === "snack") return '<div class="rec"><span class="when">' + +e.day.split("-")[1] + "/" + +e.day.split("-")[2] + '</span><span class="what">' + (e.xp ? "◆ " : "◇ ") + "틈새 · " + esc(RQ.snackLabel(e.snack, e.n)) + '</span><span class="t">' + (e.sec < 60 ? e.sec + "초" : Math.round(e.sec / 60) + "분") + "</span></div>";
@@ -1234,7 +1315,7 @@ function go(t) {
 
 // ---------------- dialogs ----------------
 function dialog(html) { $("dialogbox").innerHTML = html; $("dialog").classList.add("show"); armBack(); }
-const closeAll = () => ["sheet", "dialog"].forEach((id) => $(id).classList.remove("show"));
+const closeAll = () => { ["sheet", "dialog"].forEach((id) => $(id).classList.remove("show")); if (!R && !G && !SK && !STR) unwake(); };
 function intro() {
   dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">운동퀘스트에 어서 오세요</h2>' +
     "<p>헬스장 기구, 맨몸 근력, 걷기·달리기, 스트레칭을 <b style=\"color:var(--ink)\">퀘스트처럼 하나씩 깨는</b> 운동 앱이에요. 기구 무게와 횟수를 적으면 다음에 올릴 무게를 알려줘요.</p>" +
@@ -1294,14 +1375,15 @@ function openRun() {
 function tick() {
   if (!R) return;
   if (!R.pausedAt && Date.now() - (R.beat || 0) > 5000) { R.beat = Date.now(); saveRun(); }
-  const p = RQ.planOf(R.key), segs = p.segs, el = elapsed(), pos = RQ.segmentAt(segs, el), total = RQ.totalSec(p), walkPlan = p.kind === "walk";
+  const p = RQ.planOf(R.key), segs = p.segs, el = elapsed(), pos = RQ.segmentAt(segs, el), total = RQ.totalSec(p), walkPlan = p.kind === "walk", tmPlan = p.kind === "tm";
   if (pos.done) return complete(true);
   const k = pos.type, rn = RQ.runNo(segs, pos.i);
   if (pos.i !== R.seen) {
     const jumped = R.seen >= 0 && pos.i > R.seen + 1;      // screen was off for a whole segment
     const late = pos.into > 4;                               // came back mid-segment
     R.seen = pos.i; saveRun();
-    say(late || jumped ? "지금은 " + RQ.NAMES[k] + ". " + RQ.fmtSay(Math.ceil(pos.left)) + " 남았어요." : walkPlan ? p.title + ". 편하게 시작해요." : RQ.announce(segs, pos.i));
+    say(tmPlan ? (late || jumped ? "지금은 " + RQ.tmName(segs[pos.i]) + ". " + RQ.tmSetting(S, segs[pos.i]) + ". " + RQ.fmtSay(Math.ceil(pos.left)) + " 남았어요." : RQ.tmAnnounce(S, segs, pos.i))
+      : late || jumped ? "지금은 " + RQ.NAMES[k] + ". " + RQ.fmtSay(Math.ceil(pos.left)) + " 남았어요." : walkPlan ? p.title + ". 편하게 시작해요." : RQ.announce(segs, pos.i));
     buzz(BUZZ[k]); if (!late) beep(k === "run" ? 988 : 660, 0.25);
   }
   // halfway cue on longer runs and on walks, 3-2-1 beeps before every switch
@@ -1309,7 +1391,12 @@ function tick() {
   if ((k === "run" && pos.len >= 120 || walkPlan) && pos.into >= pos.len / 2 && !R.said[hk]) { R.said[hk] = 1; if (pos.into - pos.len / 2 < 5) say(walkPlan ? "절반 왔어요. 잘하고 있어요!" : "절반 지났어요. 좋아요!"); }
   const s = Math.ceil(pos.left);
   if (s <= 3 && s >= 1 && !R.pausedAt && !R.said[pos.i + "-" + s] && !document.hidden) { R.said[pos.i + "-" + s] = 1; beep(s === 1 ? 880 : 520, 0.12); }
-  if (k === "run" && pos.len >= 60 && s === 10 && !R.said["t" + pos.i] && !R.pausedAt) { R.said["t" + pos.i] = 1; say("10초 남았어요."); }
+  const nxs = segs[pos.i + 1];
+  if (tmPlan) {
+    // heads-up before the belt needs a new speed or incline
+    if (nxs && pos.len >= 30 && s === 10 && !R.said["t" + pos.i] && !R.pausedAt && (RQ.tmSpeed(S, nxs[2]) !== RQ.tmSpeed(S, segs[pos.i][2]) || nxs[3] !== segs[pos.i][3])) {
+      R.said["t" + pos.i] = 1; say("10초 뒤에 " + RQ.tmName(nxs) + ". " + RQ.tmSetting(S, nxs) + "."); }
+  } else if (k === "run" && pos.len >= 60 && s === 10 && !R.said["t" + pos.i] && !R.pausedAt) { R.said["t" + pos.i] = 1; say("10초 남았어요."); }
   if (walkPlan && s === 60 && !R.said.m1 && !R.pausedAt) { R.said.m1 = 1; say("1분 남았어요."); }
 
   const run = $("run");
@@ -1320,11 +1407,12 @@ function tick() {
     $("r-art").innerHTML = RQART.svg(artKey, { disc: k === "run" && !R.pausedAt ? "#E3E7F7" : "#F9FAFC" });
     $("r-art").style.setProperty("--bob", artKey === "run" ? ".42s" : artKey === "tired" ? "2.4s" : ".9s");
   }
-  const kind = R.pausedAt ? "잠깐 멈춤" : RQ.NAMES[k];
+  const kind = R.pausedAt ? "잠깐 멈춤" : tmPlan ? RQ.tmName(segs[pos.i]) : RQ.NAMES[k];
   $("r-kind").textContent = kind; $("d-kind").textContent = kind;
-  $("r-count").textContent = walkPlan ? "목표 " + p.title : k === "run" && rn.all > 1 ? rn.all + "번 중 " + rn.n + "번째" + (rn.n === rn.all ? " · 마지막!" : "") : k === "warm" ? "몸 풀기" : k === "cool" ? "거의 다 왔어요" : "";
+  $("r-count").classList.toggle("tm", tmPlan);
+  $("r-count").textContent = tmPlan ? tmSet(segs[pos.i]) : walkPlan ? "목표 " + p.title : k === "run" && rn.all > 1 ? rn.all + "번 중 " + rn.n + "번째" + (rn.n === rn.all ? " · 마지막!" : "") : k === "warm" ? "몸 풀기" : k === "cool" ? "거의 다 왔어요" : "";
   $("r-clock").textContent = RQ.clock(pos.left); $("d-clock").textContent = RQ.clock(pos.left);
-  const nx = segs[pos.i + 1], nxt = nx ? "다음: " + RQ.NAMES[nx[0]] + " " + RQ.fmtSay(nx[1]) : walkPlan ? "다음: 목표 달성! 🎉" : "다음: 클리어! 🎉";
+  const nx = segs[pos.i + 1], nxt = nx ? "다음: " + (tmPlan ? RQ.tmName(nx) + " " + RQ.fmtSay(nx[1]) + " · " + tmSet(nx) : RQ.NAMES[nx[0]] + " " + RQ.fmtSay(nx[1])) : walkPlan ? "다음: 목표 달성! 🎉" : tmPlan ? "다음: 코스 완료! 🎉" : "다음: 클리어! 🎉";
   $("r-next").textContent = nxt; $("d-next").textContent = nxt;
   $("r-total").textContent = RQ.clock(total - el);
   [...$("r-prog").children].forEach((c, j) => { if (c.tagName === "I") c.className = j < pos.i ? "past" : j === pos.i ? "cur" : ""; });
@@ -1338,7 +1426,7 @@ function togglePause() {
   saveRun(); tick();
 }
 // Stopping during the cool-down walk still clears a run: every running part was finished.
-const coolDone = (p, sec) => p.kind === "run" && RQ.reachedCooldown(p.segs, sec);
+const coolDone = (p, sec) => (p.kind === "run" || p.kind === "tm") && RQ.reachedCooldown(p.segs, sec);
 function complete(done) {
   const p = RQ.planOf(R.key), sec = Math.min(elapsed(), RQ.totalSec(p));
   clearInterval(timer); timer = null; unwake();
@@ -1346,14 +1434,14 @@ function complete(done) {
   $("run").classList.remove("show"); document.body.style.overflow = "";
   done = done || coolDone(p, sec);
   const out = RQ.finishPlan(S, p.key, sec, done, today()); persist();
-  if (done) { buzz(BUZZ.done); beep(784, .15); setTimeout(() => beep(1047, .3), 170); say(p.kind === "walk" ? "목표 달성! 수고했어요." : out.allClear ? "20분 달리기 성공! 정말 대단해요." : "클리어! 수고했어요."); }
+  if (done) { buzz(BUZZ.done); beep(784, .15); setTimeout(() => beep(1047, .3), 170); say(p.kind === "walk" ? "목표 달성! 수고했어요." : p.kind === "tm" ? "코스 완료! 속도를 천천히 줄이고 내려와요." : out.allClear ? "20분 달리기 성공! 정말 대단해요." : "클리어! 수고했어요."); }
   showResult(p, out, done, sec);
 }
 function showResult(p, out, done, sec) {
   const L = RQ.level(S.xp), run = p.kind === "run";
   let h;
   if (done) {
-    const title = !run ? "걷기 목표 달성!" : out.allClear ? "20분 달리기 성공!" : out.newTop ? "STAGE CLEAR!" : "한 번 더 클리어!";
+    const title = p.kind === "tm" ? "코스 완료!" : !run ? "걷기 목표 달성!" : out.allClear ? "20분 달리기 성공!" : out.newTop ? "STAGE CLEAR!" : "한 번 더 클리어!";
     h = '<div class="burst">' + RQART.svg("cheer") + '</div><div class="clear-title">' + title + "</div>" +
       '<div class="sub" style="text-align:center">' + esc(p.title) + " · " + mins(sec) + "</div>" +
       '<div class="gain">+' + out.xp + " XP" + (out.levelUp ? "<small>🎉 레벨 업! 이제 Lv." + L.lv + "</small>" : "") +
@@ -1363,7 +1451,7 @@ function showResult(p, out, done, sec) {
       '<button class="btn" data-stretchgo="afterrun">운동 후 스트레칭 ' + stretchMin("afterrun") + '분</button><div style="height:14px"></div><button class="btn green" id="resDone">확인</button>';
   } else {
     h = '<div class="burst">' + RQART.svg("tired") + '</div><div class="clear-title" style="color:var(--ink)">여기까지 OK!</div>' +
-      '<div class="sub" style="text-align:center">' + mins(sec) + " 움직인 건 오늘 운동량에 들어갔어요.<br>" + (run ? "단계는 마무리 걷기 전까지 해야 깨져요. 다음에 다시 도전!" : "다음엔 조금 더 걸어 봐요.") + "</div>" +
+      '<div class="sub" style="text-align:center">' + mins(sec) + " 움직인 건 오늘 운동량에 들어갔어요.<br>" + (run ? "단계는 마무리 걷기 전까지 해야 깨져요. 다음에 다시 도전!" : p.kind === "tm" ? "마무리 걷기까지 가면 코스 완료예요. 다음엔 끝까지!" : "다음엔 조금 더 걸어 봐요.") + "</div>" +
       '<div class="gain">+' + out.xp + " XP</div>" + '<div style="height:12px"></div><button class="btn green" id="resDone">확인</button>';
   }
   R_res = { key: p.key };
@@ -1377,6 +1465,10 @@ document.addEventListener("click", (e) => {
   const nb = t.closest("nav button"); if (nb) return go(nb.dataset.tab);
   const t2 = t.closest("[data-tab2]"); if (t2) return go(t2.dataset.tab2);
   const mo = t.closest("[data-mode]"); if (mo) { setHomeMode(mo.dataset.mode); persist(); render(); return scrollTo(0, 0); }
+  const tsh = t.closest("[data-tmsheet]"); if (tsh) return openTmSheet(tsh.dataset.tmsheet);
+  const tlg = t.closest("[data-tmlog]"); if (tlg) { closeAll(); return openTmLog(tlg.dataset.tmlog); }
+  const tsv = t.closest("#tmSave"); if (tsv) return saveTmLog(tsv.dataset.p);
+  const tsp = t.closest("[data-tmsp]"); if (tsp) { RQ.setTmSpeed(S, tsp.dataset.tmsp, RQ.tmSpeed(S, tsp.dataset.tmsp) + +tsp.dataset.d); persist(); return render(); }
   const gmo = t.closest("[data-gmode]"); if (gmo) { S.gmode = gmo.dataset.gmode; persist(); return render(); }
   const gg = t.closest("[data-gymgo]"); if (gg) return startGym(gg.dataset.gymgo);
   const gt = t.closest("[data-gtab]"); if (gt && G) { G.guide = gt.dataset.gtab; return gyDraw(); }
@@ -1494,7 +1586,7 @@ let backArmed = false;
 function armBack() { if (!backArmed) { try { history.pushState({ rq: 1 }, ""); backArmed = true; } catch (e) {} } }
 function askStop() {
   const p = RQ.planOf(R.key), cool = coolDone(p, elapsed());
-  return dialog("<h2>그만할까요?</h2><p>" + (cool ? "뛰는 부분은 다 끝냈어요. 지금 그만해도 <b style=\"color:var(--ink)\">클리어로 인정</b>돼요. 마무리 걷기를 끝까지 하면 몸이 더 잘 풀려요."
+  return dialog("<h2>그만할까요?</h2><p>" + (cool ? (p.kind === "tm" ? "힘든 구간은 다 끝냈어요." : "뛰는 부분은 다 끝냈어요.") + " 지금 그만해도 <b style=\"color:var(--ink)\">클리어로 인정</b>돼요. 마무리 걷기를 끝까지 하면 몸이 더 잘 풀려요."
     : "지금까지 움직인 " + mins(elapsed()) + "은 기록돼요." + (p.kind === "run" ? " 단계는 마무리 걷기 전까지 해야 깨져요." : "")) +
     '</p><button class="btn" id="stopYes">' + (cool ? "클리어하고 끝내기" : "그만하기") + '</button><button class="btn ghost" data-close>계속하기</button>');
 }

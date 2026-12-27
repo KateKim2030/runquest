@@ -77,9 +77,88 @@
   ].map(([title, core], i) => ({ idx: i, lv: i + 1, id: (i + 1) + "단계", title, segs: [W(3), ...core, C(3)] }));
   const WALKS = [10, 20, 30];
   const longestRun = (segs) => Math.max(0, ...segs.filter((x) => x[0] === "run").map((x) => x[1]));
-  // "run:3" = ladder step 4, "walk:20" = a 20-minute walk
+  // ---------- 러닝머신 코스 ----------
+  // segment = [type, seconds, speed slot, incline %]. The km/h of each slot is the user's own (state.tm), so one course fits everyone.
+  const TM_SPEED = { walk: 5.0, fast: 6.0, run: 8.0, sprint: 10.5 };
+  const TM_SLOTS = [["walk", "걷기"], ["fast", "빠르게 걷기"], ["run", "뛰기"], ["sprint", "전력 달리기"]];
+  const TM_MIN = 2, TM_MAX = 16;
+  const tmSpeed = (state, slot) => { const v = state && state.tm && state.tm[slot]; return typeof v === "number" ? v : TM_SPEED[slot]; };
+  function setTmSpeed(state, slot, v) {
+    state.tm = { ...TM_SPEED, ...(state.tm || {}) };
+    state.tm[slot] = Math.round(Math.min(TM_MAX, Math.max(TM_MIN, v)) * 10) / 10;
+    return state.tm[slot];
+  }
+  const T = (type, m, slot, inc) => [type, M(m), slot, inc];
+  const tmWarm = (m) => T("warm", m, "walk", 1), tmCool = (m) => T("cool", m, "walk", 0);
+  const TREADMILL = [
+    { id: "brisk", name: "빠르게 걷기", level: "처음", desc: "숨은 차지만 말은 할 수 있게. 러닝머신 첫날 추천.",
+      segs: [tmWarm(3), T("fast", 24, "fast", 1), tmCool(3)] },
+    { id: "hill", name: "경사 걷기", level: "처음", desc: "뛰지 않고 경사만 올려요. 무릎 부담은 적고 엉덩이·허벅지 뒤가 일해요.",
+      segs: [tmWarm(3), T("walk", 2, "walk", 5), T("fast", 17, "walk", 10), tmCool(3)] },
+    { id: "pyramid", name: "경사 피라미드", level: "보통", desc: "2분마다 경사가 올라갔다 내려와요. 가장 힘든 구간이 가운데라 끝까지 하기 쉬워요.",
+      segs: [tmWarm(3), ...[2, 4, 6, 8, 10, 8, 6, 4, 2].map((inc) => T(inc >= 6 ? "fast" : "walk", 2, "walk", inc)), tmCool(3)] },
+    { id: "interval", name: "걷기·뛰기 인터벌", level: "보통", desc: "1분 뛰고 2분 걷기를 6번. 달리기를 시작하는 가장 쉬운 방법이에요.",
+      segs: [tmWarm(3), ...reps(6, T("run", 1, "run", 1), T("walk", 2, "walk", 1)), tmCool(3)] },
+    { id: "steady", name: "편하게 오래 뛰기", level: "도전", desc: "대화가 겨우 되는 속도로 19분. 경사 1이 바깥에서 뛰는 느낌과 비슷해요.",
+      segs: [tmWarm(3), T("run", 19, "run", 1), tmCool(3)] },
+    { id: "hiit", name: "30초 전력 인터벌", level: "도전", desc: "30초 빠르게, 1분 30초 걷기를 8번. 짧고 강해요. 일주일에 1~2번만.",
+      segs: [tmWarm(5), ...reps(8, T("run", 0.5, "sprint", 1), T("walk", 1.5, "walk", 1)), tmCool(4)] },
+  ];
+  const TM_MAP = Object.fromEntries(TREADMILL.map((c) => [c.id, c]));
+  const TM_XP_PER_MIN = 8;
+  // Spoken / shown name of one treadmill segment
+  function tmName(sg) {
+    if (sg[0] === "warm") return "준비 걷기";
+    if (sg[0] === "cool") return "마무리 걷기";
+    if (sg[2] === "sprint") return "전력 질주";
+    if (sg[2] === "run") return "뛰기";
+    if (sg[3] >= 5) return "경사 걷기";
+    return sg[2] === "fast" ? "빠르게 걷기" : "걷기";
+  }
+  const fmtKmh = (v) => v.toFixed(1);
+  // "속도 6.0 · 경사 3"
+  const tmSetting = (state, sg) => "속도 " + fmtKmh(tmSpeed(state, sg[2])) + " · 경사 " + sg[3];
+  // 로 / 으로 after a number read aloud in Korean (영·삼·육·십 end in a consonant other than ㄹ)
+  const ro = (num) => (/[036]$/.test(String(num)) ? "으로" : "로");
+  function tmAnnounce(state, segs, i) {
+    const sg = segs[i], prev = segs[i - 1], L = fmtSay(sg[1]), sp = fmtKmh(tmSpeed(state, sg[2]));
+    const spCh = !prev || tmSpeed(state, prev[2]) !== tmSpeed(state, sg[2]), incCh = !prev || prev[3] !== sg[3];
+    const parts = [spCh ? "속도 " + sp : "", incCh ? "경사 " + sg[3] : ""].filter(Boolean);
+    const change = !parts.length ? "그대로 가요." : parts.join(", ") + ro(incCh ? sg[3] : sp) + (prev ? " 바꿔요." : " 맞춰요.");
+    const r = runNo(segs, i), runLike = sg[0] === "run";
+    return (runLike && r.all > 1 ? r.all + "번 중 " + r.n + "번째 " : "") + tmName(sg) + " " + L + ". " + change + (sg[0] === "cool" ? " 거의 다 왔어요." : "");
+  }
+
+  // Clock sheet for the treadmill's own timer: one row per change of speed or incline. [startSec, name, slot, incline]
+  function tmSchedule(segs) {
+    const rows = []; let t = 0;
+    segs.forEach((sg) => {
+      const last = rows[rows.length - 1];
+      if (!last || last[2] !== sg[2] || last[3] !== sg[3] || sg[0] === "cool") rows.push([t, tmName(sg), sg[2], sg[3]]);
+      t += sg[1];
+    });
+    rows.push([t, "끝", null, null]);
+    return rows;
+  }
+  const tmLabel = (plan) => { const id = String(plan || "").split(":")[1]; return TM_MAP[id] ? TM_MAP[id].name : "자유 운동"; };
+  // Logged after the workout from the treadmill's own screen. plan: "tm:<course>" or "tm:free". km / kcal are optional.
+  function addTreadmill(state, plan, min, km, kcal, today) {
+    min = Math.max(1, Math.min(180, Math.round(min)));
+    const before = level(state.xp).lv, prev = lastTreadmill(state, plan);
+    const e = { day: today, kind: "tm", plan, sec: min * 60, done: true, xp: min * TM_XP_PER_MIN };
+    if (km > 0) e.km = Math.round(km * 100) / 100;
+    if (kcal > 0) e.kcal = Math.round(kcal);
+    state.xp += e.xp; state.log.push(e);
+    return { xp: e.xp, levelUp: level(state.xp).lv > before, prev, entry: e,
+      kmMore: prev && prev.km && e.km ? Math.round((e.km - prev.km) * 100) / 100 : null };
+  }
+  const lastTreadmill = (state, plan) => [...state.log].reverse().find((e) => e.kind === "tm" && e.plan === plan) || null;
+
+  // "run:3" = ladder step 4, "walk:20" = a 20-minute walk, "tm:hill" = a treadmill course
   function planOf(key) {
     const [kind, v] = String(key).split(":"), n = +v;
+    if (kind === "tm" && TM_MAP[v]) { const c = TM_MAP[v], sec = c.segs.reduce((a, x) => a + x[1], 0);
+      return { key, kind: "tm", id: v, title: "러닝머신 · " + c.name, short: c.name, segs: c.segs, xp: Math.round(sec / 60) * TM_XP_PER_MIN }; }
     if (kind === "walk" && WALKS.includes(n)) return { key, kind, title: n + "분 걷기", segs: [K(n)], xp: n * 5 };
     const st = LADDER[n] || LADDER[0];
     return { key: "run:" + st.idx, kind: "run", idx: st.idx, title: "달리기 " + st.id + " · " + st.title, short: st.id, segs: st.segs, xp: Math.round(totalSec(st) / 60) * 10 + (st.idx === LADDER.length - 1 ? 100 : 0) };
@@ -520,7 +599,7 @@
   function save(storage, state) { try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   const API = { KEY, GOAL_MIN, WORLDS, STAGES, NAMES, totalSec, runSec, runCount, xpFor, dayKey, addDays, mondayOf,
-    LADDER, WALKS, planOf, migrate, finishPlan, ratePlan, longestRun,
+    LADDER, WALKS, planOf, TM_SPEED, TM_SLOTS, TM_MIN, TM_MAX, TREADMILL, TM_MAP, TM_XP_PER_MIN, tmSpeed, setTmSpeed, tmName, tmSetting, tmAnnounce, fmtKmh, tmSchedule, tmLabel, addTreadmill, lastTreadmill, migrate, finishPlan, ratePlan, longestRun,
     GYM, GYM_MAP, GYM_PARTS, isAssist, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, BAR_AFTER, VOL_STEPS,
     gymSets, gymClears, barUnlocked, gymCleared, gymRoutine, gymBest, gymLast, gymSuggest, gymVolume, tons, addGymSet, undoGymSet, rateGym, strengthToday,
     STRETCH, ROUTINES, ROUTINE, STRETCH_PARTS, STRETCH_ONE_XP, routineOf, isOne, PREP, PREP_NEW, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
