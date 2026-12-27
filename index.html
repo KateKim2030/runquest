@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F1628">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="운동퀘스트">
-<title>운동퀘스트 · 헬스·걷기·달리기·스트레칭</title>
+<meta name="apple-mobile-web-app-title" content="경가튼튼">
+<title>경가튼튼 · 헬스·홈트·걷기·스트레칭</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -675,7 +675,7 @@ input, select, textarea { background: var(--card); color: var(--ink); border-col
 <div class="wrap">
   <header>
     <div class="top">
-      <div class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="10.6" width="11" height="2.8" rx="1.2" fill="currentColor"/><rect x="4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="16.4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="1.3" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/></svg></span><span>운동<b>퀘스트</b><small>WORKOUT QUEST</small></span></div>
+      <div class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="10.6" width="11" height="2.8" rx="1.2" fill="currentColor"/><rect x="4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="16.4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="1.3" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/></svg></span><span>경가<b>튼튼</b><small>KYUNGGA FIT</small></span></div>
       <div class="lv"><div><div class="xpbar"><i id="xpfill"></i></div><div class="xptxt" id="xptxt"></div></div><div class="lvbadge" id="lvbadge"></div></div>
     </div>
   </header>
@@ -1416,7 +1416,7 @@ function go(t) {
 function dialog(html) { $("dialogbox").innerHTML = html; $("dialog").classList.add("show"); armBack(); }
 const closeAll = () => { ["sheet", "dialog"].forEach((id) => $(id).classList.remove("show")); if (!R && !G && !SK && !STR) unwake(); };
 function intro() {
-  dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">운동퀘스트에 어서 오세요</h2>' +
+  dialog('<div class="burst">' + RQART.svg("cheer") + '</div><h2 style="text-align:center">경가튼튼에 어서 오세요</h2>' +
     "<p>헬스장 기구, 맨몸 근력, 걷기·달리기, 스트레칭을 <b style=\"color:var(--ink)\">퀘스트처럼 하나씩 깨는</b> 운동 앱이에요. 기구 무게와 횟수를 적으면 다음에 올릴 무게를 알려줘요.</p>" +
     '<p class="warn">⚠️ 무릎·허리·심장에 문제가 있으면 의사와 먼저 상담하세요. 처음 쓰는 기구는 가벼운 무게로 자세부터 익히고, 아프거나 어지러우면 바로 멈추세요.</p>' +
     '<button class="btn" id="startBtn">시작하기</button>');
