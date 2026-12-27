@@ -581,6 +581,8 @@ nav .ic rect { fill: currentColor; }
 .rpick button small { font: 700 11px var(--fun); color: var(--gold); }
 .rpick button[aria-pressed="true"] { background: var(--run); color: #fff; }
 .rpick button[aria-pressed="true"] small { color: #fff; }
+/* painted machine pictures: the well takes the picture's own light background */
+:has(> svg.gimg) { background: #DCE5F4 !important; }
 /* ===== workout screens: one top bar, a big round close button on the left ===== */
 .sk-top.bar, .rs-top.bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 48px; opacity: 1; }
 .xbtn { height: 46px; padding: 0 16px 0 13px !important; border-radius: 99px; background: var(--card) !important; color: var(--ink) !important; font: 700 16px var(--fun) !important; white-space: nowrap; box-shadow: 0 0 0 1px var(--walk-d); }

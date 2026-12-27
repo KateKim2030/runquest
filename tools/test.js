@@ -259,5 +259,11 @@ RQ.gymRoutine(QK, QKD).items.slice(1).forEach((it) => RQ.addGymSets(QK, it.id, 2
 ok(RQ.gymCleared(QK, QKD) && RQ.gymSuggest(QK, "legpress", "2026-12-30").kg === 45, "quick records clear the routine and feed the next weight");
 ok(RQ.addGymSets(RQ.fresh(), "crunch", 15, 10, 99, QKD).sets === 10, "at most 10 sets at once");
 
+{ // every machine has its painted start/end picture, and the art uses it
+  const fs = require("fs"), path = require("path"), ART = require("../art.js");
+  const missing = RQ.GYM.filter((g) => [0, 1].some((f) => !fs.existsSync(path.join(__dirname, "..", "img", "gym", g.id + "-" + f + ".webp"))));
+  ok(missing.length === 0, "gym pictures missing: " + missing.map((g) => g.id).join(","));
+  ok(RQ.GYM.every((g) => ART.gym(g.id, 1).includes('href="img/gym/' + g.id + '-1.webp"')), "gym art points at the picture");
+}
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

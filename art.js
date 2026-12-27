@@ -250,7 +250,10 @@
       { p: { head: [98, 22], neck: [98, 46], hip: [100, 94], ba: [[118, 52], [104, 30]], fa: [[122, 50], [108, 30]], bl: [[102, 124], [74, 128]], fl: [[106, 124], [78, 128]] }, m: "grit",
         bg: tower(166) + bar([[176, 14], [60, 14]], 5) + bar([[104, 14], [104, 28]], 4) + box(94, 26, 22, 7, PADC, 3) + bar([[118, 133], [166, 150]], 5), fg: box(66, 128, 52, 10, PADC, 5) }],
   };
+  // Machines that have a painted picture (img/gym/<id>-0.webp start pose, -1 end pose). Others still use the drawn figure.
+  const GYM_IMG = new Set(["legpress", "legext", "legcurl", "abduction", "latpull", "seatedrow", "chestpress", "shoulderpress", "reardelt", "assist", "crunch", "pushdown", "bbsquat", "rdl", "bench"]);
   function gym(id, frame, opts) {
+    if (GYM_IMG.has(id)) return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="gimg"><image href="img/gym/' + id + "-" + (frame ? 1 : 0) + '.webp" width="200" height="200"/></svg>';
     const f = (GX[id] || GX.legpress)[frame ? 1 : 0];
     return poseSvg(f, opts || {}, f.fg);
   }
