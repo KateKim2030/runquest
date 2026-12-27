@@ -557,6 +557,15 @@ nav .ic rect { fill: currentColor; }
 .one-grid .mi .ok { position: absolute; top: 5px; right: 5px; font-style: normal; background: var(--lime); color: var(--ink); border-radius: 99px; font-size: 11px; font-weight: 800; padding: 1px 6px; }
 .one-grid b { display: block; font-size: 14px; line-height: 1.2; letter-spacing: -.4px; }
 .one-grid small { display: block; font-size: 12px; color: var(--soft); margin-top: 2px; }
+/* ===== four home categories: 헬스 · 홈트 · 걷기·러닝 · 요가·스트레칭 ===== */
+.modes { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.mode { padding: 11px 2px 9px; }
+.mode .mi { width: 48px; height: 48px; }
+.mode .mi svg { width: 32px; height: 32px; }
+.mode b { font-size: 14px; letter-spacing: -.7px; white-space: normal; line-height: 1.15; word-break: keep-all; }
+.soon { border: 2px dashed var(--line); background: none; }
+.soon-tag { display: inline-block; background: var(--quest); color: var(--run); border-radius: 99px; font-size: 12px; font-weight: 800; padding: 2px 9px; margin-bottom: 6px; }
+.soon ul { margin: 10px 0 0; padding-left: 20px; color: var(--soft); font-size: 15px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -629,12 +638,12 @@ function ringSvg(min, got, of) {
   return '<svg viewBox="0 0 116 116">' + arc(52, 10, min / RQ.GOAL_MIN, min >= RQ.GOAL_MIN ? "var(--gold)" : "var(--ink)") + arc(39, 8, got / of, got >= of ? "var(--gold)" : "var(--hi)") + "</svg>";
 }
 // Bold pictograms so the home screen reads as a workout app at a glance
-const PIC = { db: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="10.6" width="11" height="2.8" rx="1.2" fill="currentColor"/><rect x="4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="16.4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="1.3" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/></svg>', run: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4.2" r="2.4" fill="currentColor"/><path d="M13.6 8.6 10.8 14M7.4 11.4l3.4-2.6 3.6.6 2.4 3M10.8 14l3.4 2.4-1.4 4.8M10.8 14l-2.6 3.4-4 .4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', str: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="5" r="2.4" fill="currentColor"/><path d="M9.6 9.2 11.6 15M9.6 9.2l4.6-4.4 3-2.4M11.6 15l-3.4 6M11.6 15l5.6 5.6M10.4 11.6l-3.6 2.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
+const PIC = { home: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.6" r="2.3" fill="currentColor"/><path d="M7.4 11.4 21 14.6M9.6 12 9 17.4M21 14.6v2.6M1.5 19.6h21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', db: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="10.6" width="11" height="2.8" rx="1.2" fill="currentColor"/><rect x="4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="16.4" y="5.5" width="3.6" height="13" rx="1.6" fill="currentColor"/><rect x="1.3" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="8.3" width="2.9" height="7.4" rx="1.2" fill="currentColor"/></svg>', run: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4.2" r="2.4" fill="currentColor"/><path d="M13.6 8.6 10.8 14M7.4 11.4l3.4-2.6 3.6.6 2.4 3M10.8 14l3.4 2.4-1.4 4.8M10.8 14l-2.6 3.4-4 .4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', str: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="5" r="2.4" fill="currentColor"/><path d="M9.6 9.2 11.6 15M9.6 9.2l4.6-4.4 3-2.4M11.6 15l-3.4 6M11.6 15l5.6 5.6M10.4 11.6l-3.6 2.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 function viewToday() {
   const t = today(), min = RQ.minutesOn(S, t), wk = RQ.week(S, t), streak = RQ.streakWeeks(S, t);
-  const names = ["월", "화", "수", "목", "금", "토", "일"], mode = ["cardio", "strength", "stretch"].includes(S.mode) ? S.mode : "strength";
+  const names = ["월", "화", "수", "목", "금", "토", "일"], mode = homeMode();
   let h = '<div class="modes" role="group" aria-label="운동 종류">' +
-    [["strength", "근력 · 헬스", PIC.db], ["cardio", "걷기 · 달리기", PIC.run], ["stretch", "스트레칭", PIC.str]].map((m) =>
+    [["strength", "헬스", PIC.db], ["home", "홈트", PIC.home], ["cardio", "걷기·러닝", PIC.run], ["stretch", "요가·스트레칭", PIC.str]].map((m) =>
       '<button class="mode" data-mode="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '"><span class="mi">' + m[2] + "</span><b>" + m[1] + "</b></button>").join("") + "</div>";
   const sq = RQ.strengthToday(S, t), got = sq.clear ? sq.of : sq.got, both = min >= RQ.GOAL_MIN && sq.clear;
   h += '<div class="card"><div class="ringrow"><div class="ring">' + ringSvg(min, got, sq.of) + '<div class="num"><small>오늘 운동</small><b>' + min + '</b><span>분</span></div></div><div>' +
@@ -643,7 +652,8 @@ function viewToday() {
       '<div class="goal2"><i style="background:var(--hi)"></i>' + (sq.kind === "gym" ? "헬스 루틴" : "근력 퀘스트") + " <b>" + got + "</b>/" + sq.of + (sq.clear ? " ✓" : "") + "</div>") +
     '<div class="weekdots">' + wk.days.map((d, i) => '<i class="' + (d.active ? "on " : "") + (RQ.questCleared(S, d.day) || RQ.gymCleared(S, d.day) ? "str " : "") + (d.day === t ? "today" : "") + '">' + names[i] + "</i>").join("") + "</div>" +
     '<div class="streak">이번 주 <b>' + wk.active + "</b>/3일" + (streak ? " · 🔥 <b>" + streak + "주</b> 연속" : "") + "</div></div></div></div>";
-  if (mode === "strength") return h + viewStrength();
+  if (mode === "strength") return h + viewGymTab();
+  if (mode === "home") return h + viewHome();
   if (mode === "stretch") return h + viewStretch();
   return h + viewCardio();
 }
@@ -697,10 +707,32 @@ function openPlan(key) {
 // ---------------- 근력: 헬스장 기구 | 맨몸 ----------------
 const fmtKg = (kg, id) => (id && RQ.isAssist(id) ? (kg > 0 ? "보조 " + Math.round(kg * 10) / 10 + "kg" : "보조 없이") : Math.round(kg * 10) / 10 + "kg");
 const md = (day) => +day.split("-")[1] + "/" + +day.split("-")[2];
-function viewStrength() {
-  const sm = S.smode === "body" ? "body" : "gym";
-  return '<div class="smodes" role="group" aria-label="근력 운동 종류">' + [["gym", "헬스장 기구"], ["body", "맨몸 운동"]].map((m) =>
-    '<button data-smode="' + m[0] + '" aria-pressed="' + (sm === m[0]) + '">' + m[1] + "</button>").join("") + "</div>" + (sm === "gym" ? viewGym() : viewSnack());
+// Home tabs. State keys stay as before for old backups: 헬스 = mode "strength" + smode "gym", 홈트 = smode "body".
+function homeMode() {
+  if (S.mode === "home" || (S.mode === "strength" && S.smode === "body")) return "home";
+  return ["cardio", "strength", "stretch"].includes(S.mode) ? S.mode : "strength";
+}
+function setHomeMode(m) {
+  if (m === "home") { S.mode = "home"; S.smode = "body"; }
+  else { S.mode = m; if (m === "strength") S.smode = "gym"; }
+}
+// 헬스: 기구 | 러닝머신
+function viewGymTab() {
+  const gm = S.gmode === "treadmill" ? "treadmill" : "machine";
+  return '<div class="smodes" role="group" aria-label="헬스 운동 종류">' + [["machine", "기구"], ["treadmill", "러닝머신"]].map((m) =>
+    '<button data-gmode="' + m[0] + '" aria-pressed="' + (gm === m[0]) + '">' + m[1] + "</button>").join("") + "</div>" + (gm === "machine" ? viewGym() : viewTreadmill());
+}
+function soonCard(eyebrow, title, desc, items, extra) {
+  return '<div class="card soon"><span class="soon-tag">준비 중</span><div class="eyebrow">' + eyebrow + '</div><h2 style="font-size:25px">' + title + '</h2><div class="sub">' + desc + "</div>" +
+    "<ul>" + items.map((x) => "<li>" + x + "</li>").join("") + "</ul>" + (extra || "") + "</div>";
+}
+function viewTreadmill() {
+  return soonCard("TREADMILL", "러닝머신", "곧 이런 걸 넣을 거예요.", ["구간마다 속도·경사 음성 안내", "경사 걷기 · 경사 피라미드 · 인터벌 코스", "러닝머신 화면의 거리·칼로리 기록"],
+    '<div class="sub" style="margin-top:12px">그전까지는 <b style="color:var(--ink)">걷기·러닝</b>의 단계를 러닝머신에서 해도 돼요.</div><div style="height:10px"></div><button class="btn ghost" data-mode="cardio">걷기·러닝 단계 보기</button>');
+}
+// 홈트: 맨몸 운동 (지금 있는 근력 퀘스트·틈새 운동)
+function viewHome() {
+  return viewSnack();
 }
 function viewGym() {
   const t = today(), r = RQ.gymRoutine(S, t), clear = RQ.gymCleared(S, t), nc = RQ.gymClears(S, t);
@@ -1032,7 +1064,7 @@ function skFinish(complete) {
 // ---------------- stretching: routine list ----------------
 function viewStretch() {
   const t = today();
-  return '<div class="sub" style="margin:0 4px 12px">동작이 기억 안 나도 괜찮아요. <b>동작 보기</b>로 순서를 먼저 보고, 시작하면 그림·순서·음성이 하나씩 알려줘요. 시원한 정도까지만, 아프면 멈추세요.</div>' +
+  return soonCard("YOGA", "요가", "요가 동작이 여기에 들어올 거예요. 지금은 아래 스트레칭부터 해요.", ["고양이·소 자세, 아래를 보는 개 자세", "전사 자세, 아이 자세 등"]) + '<div class="sub" style="margin:0 4px 12px">동작이 기억 안 나도 괜찮아요. <b>동작 보기</b>로 순서를 먼저 보고, 시작하면 그림·순서·음성이 하나씩 알려줘요. 시원한 정도까지만, 아프면 멈추세요.</div>' +
     RQ.ROUTINES.map((r) => {
       const steps = RQ.routineSteps(r.id), did = RQ.stretchesOn(S, t, r.id);
       return '<div class="card">' + (did ? '<span class="rt-done">오늘 ✓</span>' : "") + '<div class="eyebrow">약 ' + Math.round(RQ.routineTotal(steps) / 60) + "분 · " + r.items.length + "동작</div>" +
@@ -1146,7 +1178,7 @@ function render() {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
 }
 function go(t) {
-  if (t === "snack") { S.mode = "strength"; t = "today"; }
+  if (t === "snack") { setHomeMode("home"); t = "today"; }
   if (t === "map") { S.mode = "cardio"; t = "today"; }
   tab = t; render(); if (t !== "today") armBack();
   scrollTo(0, 0);
@@ -1296,8 +1328,8 @@ document.addEventListener("click", (e) => {
   const t = e.target;
   const nb = t.closest("nav button"); if (nb) return go(nb.dataset.tab);
   const t2 = t.closest("[data-tab2]"); if (t2) return go(t2.dataset.tab2);
-  const mo = t.closest("[data-mode]"); if (mo) { S.mode = mo.dataset.mode; persist(); return render(); }
-  const smo = t.closest("[data-smode]"); if (smo) { S.smode = smo.dataset.smode; persist(); return render(); }
+  const mo = t.closest("[data-mode]"); if (mo) { setHomeMode(mo.dataset.mode); persist(); render(); return scrollTo(0, 0); }
+  const gmo = t.closest("[data-gmode]"); if (gmo) { S.gmode = gmo.dataset.gmode; persist(); return render(); }
   const gg = t.closest("[data-gymgo]"); if (gg) return startGym(gg.dataset.gymgo);
   const gt = t.closest("[data-gtab]"); if (gt && G) { G.guide = gt.dataset.gtab; return gyDraw(); }
   const gk = t.closest("[data-gkg]"); if (gk && G) { const inc = RQ.GYM_MAP[G.id].inc; G.kg = Math.max(0, Math.round((G.kg + +gk.dataset.gkg * inc) * 10) / 10); return gyDraw(); }
