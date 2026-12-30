@@ -270,7 +270,9 @@ ok(RQ.addGymSets(RQ.fresh(), "crunch", 15, 10, 99, QKD).sets === 10, "at most 10
   ok(y && RQ.routineOf(y.id) === y && y.items.every((id) => RQ.STRETCH[id]), "yoga routine resolves and every move exists");
   ok(["hiprock", "hipdrop"].every((id) => RQ.STRETCH[id].yoga && ART.STRETCHES.includes(id) && ART.st(id, 0) !== ART.st(id, 1)), "moving yoga moves have start and end pictures");
   const fs = require("fs"), path = require("path");
-  ok(["hiprock", "hipdrop", "catcow", "child", "headknee", "scapula", "neckw", "chinroll"].every((id) => [0, 1].every((f) => fs.existsSync(path.join(__dirname, "..", "img", "yoga", id + "-" + f + ".webp")))), "yoga pictures exist");
+  ok(["hiprock", "hipdrop", "catcow", "headknee", "scapula", "neckw", "chinroll"].every((id) => [0, 1].every((f) => fs.existsSync(path.join(__dirname, "..", "img", "yoga", id + "-" + f + ".webp")))), "yoga pictures exist");
+  const missing = Object.keys(RQ.STRETCH).filter((id) => !fs.existsSync(path.join(__dirname, "..", "img", "yoga", id + "-1.webp")) || !ART.st(id, 0).includes("img/yoga/" + id + "-"));
+  ok(missing.length === 0, "every stretch has a painted picture" + (missing.length ? " (missing: " + missing.join(",") + ")" : ""));
   const st = RQ.routineSteps(y.id); ok(st.length === 7 && st.filter((x) => x.id === "hipdrop").map((x) => x.side).join() === "왼쪽,오른쪽", "hip drop runs both sides");
 }
 console.log(pass + " passed, " + fail + " failed");

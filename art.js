@@ -276,7 +276,9 @@
   }
   ST.headknee = ST.hamstring; ST.neckw = ST.neckback; ST.chinroll = ST.neckback; // drawn fallback; the painted picture is used instead
   // Moves with a painted picture: img/yoga/<id>-0 (start) and -1 (end). A still hold (child) always shows its end pose.
-  const ST_IMG = { hiprock: 2, hipdrop: 2, catcow: 2, child: 1, headknee: 2, scapula: 2, neckw: 2, chinroll: 2 };
+  const ST_IMG = { hiprock: 2, hipdrop: 2, catcow: 2, child: 1, headknee: 2, scapula: 2, neckw: 2, chinroll: 2,
+    // Plain holds: one painted picture of the held pose (file <id>-1.webp).
+    calf: 1, hamstring: 1, quad: 1, glute: 1, neck: 1, chest: 1, hipflexor: 1, kneehug: 1, deskbend: 1, seattwist: 1, hipstand: 1, twist: 1, chintuck: 1, neckback: 1, shoulderx: 1, triceps: 1, upperback: 1, sidebend: 1, cobra: 1, sphinx: 1, forwardfold: 1, butterfly: 1, figure4: 1 };
   function pic(dir, id, f, opts) {
     const img = '<image href="img/' + dir + "/" + id + "-" + f + '.webp" width="200" height="200"/>';
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="gimg">' +
