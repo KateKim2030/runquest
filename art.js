@@ -154,6 +154,14 @@
     catcow: [
       { p: { head: [158, 100], neck: [138, 116], hip: [80, 118], mid: [108, 130], ba: [[136, 146], [136, 176]], fa: [[140, 146], [140, 176]], bl: [[78, 170], [48, 176]], fl: [[82, 170], [52, 176]] }, m: "smile", bg: mat },
       { p: { head: [152, 140], neck: [136, 122], hip: [80, 124], mid: [108, 100], ba: [[136, 148], [136, 176]], fa: [[140, 148], [140, 176]], bl: [[78, 170], [48, 176]], fl: [[82, 170], [52, 176]] }, m: "sleep", bg: mat }],
+    // 네발 → 엉덩이를 뒤꿈치 쪽으로 (손은 그대로)
+    hiprock: [
+      { p: { head: [158, 100], neck: [138, 116], hip: [80, 118], mid: [108, 120], ba: [[136, 146], [136, 176]], fa: [[140, 146], [140, 176]], bl: [[78, 170], [48, 176]], fl: [[82, 170], [52, 176]] }, m: "smile", bg: mat },
+      { p: { head: [150, 138], neck: [130, 140], hip: [56, 150], mid: [92, 146], ba: [[136, 160], [140, 176]], fa: [[140, 160], [144, 176]], bl: [[80, 172], [44, 176]], fl: [[84, 172], [48, 176]] }, m: "sleep", bg: mat }],
+    // 네발 → 엉덩이를 옆 바닥으로 (옆으로 앉듯)
+    hipdrop: [
+      { p: { head: [158, 100], neck: [138, 116], hip: [80, 118], mid: [108, 120], ba: [[136, 146], [136, 176]], fa: [[140, 146], [140, 176]], bl: [[78, 170], [48, 176]], fl: [[82, 170], [52, 176]] }, m: "smile", bg: mat },
+      { p: { head: [150, 112], neck: [134, 126], hip: [74, 164], mid: [102, 146], ba: [[136, 152], [138, 176]], fa: [[140, 152], [142, 176]], bl: [[100, 174], [62, 176]], fl: [[104, 174], [66, 176]] }, m: "grit", bg: mat }],
     child: [{ p: { head: [136, 162], neck: [118, 158], hip: [70, 152], mid: [96, 142], ba: [[146, 172], [174, 174]], fa: [[148, 170], [176, 172]], bl: [[98, 172], [62, 174]], fl: [[100, 174], [64, 176]] }, m: "sleep", bg: mat }],
     kneehug: [{ p: { head: [38, 162], neck: [60, 166], hip: [108, 168], ba: [[76, 150], [94, 138]], fa: [[78, 146], [96, 134]], bl: [[140, 170], [172, 172]], fl: [[90, 138], [114, 128]] }, m: "sleep", bg: mat }],
     deskbend: [{ p: { head: [132, 108], neck: [112, 100], hip: [66, 110], ba: [[128, 98], [144, 92]], fa: [[130, 95], [146, 89]], bl: [[66, 146], [64, 178]], fl: [[70, 146], [72, 178]] }, m: "sleep", bg: chairR }],
@@ -266,7 +274,15 @@
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + disc +
       (opts.flip ? '<g transform="translate(200 0) scale(-1 1)">' + body + "</g>" : body) + "</svg>";
   }
+  // Moves with a painted picture: img/yoga/<id>-0 (start) and -1 (end). A still hold (child) always shows its end pose.
+  const ST_IMG = { hiprock: 2, hipdrop: 2, catcow: 2, child: 1 };
+  function pic(dir, id, f, opts) {
+    const img = '<image href="img/' + dir + "/" + id + "-" + f + '.webp" width="200" height="200"/>';
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="gimg">' +
+      (opts && opts.flip ? '<g transform="translate(200 0) scale(-1 1)">' + img + "</g>" : img) + "</svg>";
+  }
   function st(id, frame, opts) {
+    if (ST_IMG[id]) return pic("yoga", id, ST_IMG[id] === 1 ? 1 : frame ? 1 : 0, opts);
     const fr = ST[id] || ST.calf;
     return poseSvg(fr[frame && fr.length > 1 ? 1 : 0], opts || {});
   }

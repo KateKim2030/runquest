@@ -339,13 +339,20 @@
     forwardfold: { part: "legs", name: "서서 앞으로 숙이기", short: "앞으로 숙이기", sec: 20, sides: false, tip: "다리를 골반 너비로 벌리고 서요 무릎을 살짝 굽힌 채 앞으로 숙여요 팔과 머리는 힘을 빼고 늘어뜨려요", how: ["다리를 골반 너비로 벌리고 서요", "무릎을 살짝 굽힌 채 앞으로 숙여요", "팔과 머리는 힘을 빼고 늘어뜨려요"], feel: "허벅지 뒤와 등이 늘어나면 OK · 일어날 땐 천천히" },
     butterfly: { part: "legs", name: "나비 자세", short: "나비 자세", sec: 30, sides: false, tip: "앉아서 두 발바닥을 맞대요 발을 몸 쪽으로 당겨 손으로 잡아요 등을 펴고 무릎을 바닥 쪽으로 내려요", how: ["앉아서 두 발바닥을 맞대요", "발을 몸 쪽으로 당겨 손으로 잡아요", "등을 펴고 무릎을 바닥 쪽으로 내려요"], feel: "허벅지 안쪽이 늘어나면 OK" },
     figure4: { part: "legs", name: "누워서 엉덩이 늘리기", short: "누워서 엉덩이", sec: 25, sides: true, tip: "누워서 두 무릎을 세워요 한 발목을 반대쪽 무릎 위에 올려요 아래 다리 허벅지를 잡아 가슴 쪽으로", how: ["누워서 두 무릎을 세워요", "한 발목을 반대쪽 무릎 위에 올려요", "아래 다리 허벅지를 잡아 가슴 쪽으로"], feel: "올린 다리 엉덩이가 당기면 OK" },
+    // Moving yoga: slow repeats instead of a still hold (the voice says "천천히 반복").
+    hiprock: { part: "legs", yoga: true, name: "골반 앞뒤 흔들기", short: "앞뒤 흔들기", sec: 40, sides: false, tip: "네발 자세에서 무릎을 넓게 벌려요 엉덩이를 뒤꿈치 쪽으로 천천히 보내요 다시 네발로 돌아와요, 2초에 한 번씩", how: ["네발 자세, 무릎은 골반보다 넓게", "엉덩이를 뒤꿈치 쪽으로 보내요", "네발로 돌아와 천천히 반복"], feel: "엉덩이 안쪽과 허벅지 안쪽이 시원해요" },
+    hipdrop: { part: "legs", yoga: true, name: "골반 옆으로 내리기", short: "옆으로 내리기", sec: 30, sides: true, tip: "네발 자세에서 엉덩이를 한쪽 바닥으로 천천히 내려요 손은 바닥에 그대로 두고 다시 네발로 올라와 반복해요", how: ["네발 자세, 손은 어깨 아래", "엉덩이를 한쪽 옆 바닥으로 내려요", "네발로 올라와 천천히 반복"], feel: "옆구리와 엉덩이 옆쪽이 늘어나요" },
   };
+  // 요가 칸의 루틴 (스트레칭과 같은 따라 하기 화면을 써요)
+  const YOGA_ROUTINES = [
+    { id: "pelvis", name: "골반 균형 요가", desc: "네발 자세로 골반을 앞뒤·옆으로 풀어요 · 매트 위에서, 아침·밤 언제든", items: ["catcow", "hiprock", "hipdrop", "child"] },
+  ];
   const ROUTINES = [
     { id: "afterrun", name: "운동 후 스트레칭", desc: "헬스·달리기 뒤 다리를 풀어 줘요", items: ["calf", "hamstring", "quad", "glute"] },
     { id: "desk", name: "오래 앉은 뒤 스트레칭", desc: "매트 없이 서거나 의자에 앉아서 · 사무실용", items: ["neck", "chest", "deskbend", "seattwist", "hipstand"] },
     { id: "bed", name: "자기 전 스트레칭", desc: "바닥에서 편하게 마무리", items: ["catcow", "child", "kneehug", "twist"] },
   ];
-  const ROUTINE = Object.fromEntries(ROUTINES.map((x) => [x.id, x]));
+  const ROUTINE = Object.fromEntries(ROUTINES.concat(YOGA_ROUTINES).map((x) => [x.id, x]));
   // One move on its own: rid "one:<id>" (both sides if it has sides). Smaller reward than a full routine.
   const STRETCH_PARTS = [["neck", "목 · 어깨"], ["back", "등 · 허리"], ["legs", "다리 · 엉덩이"]];
   const STRETCH_ONE_XP = 5;
@@ -663,7 +670,7 @@
     LADDER, WALKS, planOf, TM_SPEED, TM_SLOTS, TM_MIN, TM_MAX, TREADMILL, TM_MAP, TM_XP_PER_MIN, tmSpeed, setTmSpeed, tmName, tmSetting, tmAnnounce, fmtKmh, tmSchedule, tmLabel, addTreadmill, lastTreadmill, migrate, finishPlan, ratePlan, longestRun,
     GYM, GYM_MAP, GYM_PARTS, isAssist, GYM_SETS, GYM_LO, GYM_HI, REST_SEC, GYM_SET_XP, GYM_DONE_XP, PR_XP, GYM_ROUTINES, gymNext, gymRoutineId, pickGym, GYM_SLOTS, GYM_SLOT_NAME, slotOf, gymAlts, swapGym, BAR_AFTER, VOL_STEPS,
     gymSets, gymClears, barUnlocked, gymCleared, gymRoutine, gymBest, gymLast, gymSuggest, gymVolume, tons, addGymSet, addGymSets, QUICK_SET_SEC, undoGymSet, rateGym, strengthToday,
-    STRETCH, ROUTINES, ROUTINE, STRETCH_PARTS, STRETCH_ONE_XP, routineOf, isOne, PREP, PREP_NEW, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
+    STRETCH, ROUTINES, YOGA_ROUTINES, ROUTINE, STRETCH_PARTS, STRETCH_ONE_XP, routineOf, isOne, PREP, PREP_NEW, STRETCH_XP, routineSteps, routineTotal, routinePos, addStretch, stretchesOn, hardUnlocked, HARD_AFTER,
     SNACKS, SNACK, SNACK_XP, QUEST_XP, BADGE_XP, BADGE_STEPS, strengthQuest, questCleared, snackTotal, badgeLabel, badgesFor, allBadges, rateSnack, SPEEDS, snackSpeed, setSnackSpeed, tempoOf, snackN, setSnackN, snackLabel, addSnack, snacksOn, koNum, activeDays,
     reachedCooldown, exportData, importData,
     fresh, start, addManual, undoManual, minutesOn, level, week,

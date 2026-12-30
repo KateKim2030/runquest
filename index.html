@@ -1290,16 +1290,19 @@ function skFinish(complete) {
 }
 
 // ---------------- stretching: routine list ----------------
-function viewStretch() {
-  const t = today();
-  return soonCard("YOGA", "요가", "요가 동작이 여기에 들어올 거예요. 지금은 아래 스트레칭부터 해요.", ["고양이·소 자세, 아래를 보는 개 자세", "전사 자세, 아이 자세 등"]) + '<div class="sub" style="margin:0 4px 12px">동작이 기억 안 나도 괜찮아요. <b>동작 보기</b>로 순서를 먼저 보고, 시작하면 그림·순서·음성이 하나씩 알려줘요. 시원한 정도까지만, 아프면 멈추세요.</div>' +
-    RQ.ROUTINES.map((r) => {
+// One follow-along routine card (stretch and yoga share it).
+function routineCard(r, t, tag) {
       const steps = RQ.routineSteps(r.id), did = RQ.stretchesOn(S, t, r.id);
-      return '<div class="card">' + (did ? '<span class="rt-done">오늘 ✓</span>' : "") + '<div class="eyebrow">약 ' + Math.round(RQ.routineTotal(steps) / 60) + "분 · " + r.items.length + "동작</div>" +
+      return '<div class="card">' + (did ? '<span class="rt-done">오늘 ✓</span>' : "") + '<div class="eyebrow">' + (tag ? tag + " · " : "") + '약 ' + Math.round(RQ.routineTotal(steps) / 60) + "분 · " + r.items.length + "동작</div>" +
         '<h2 style="font-size:25px">' + esc(r.name) + '</h2><div class="sub">' + esc(r.desc) + '</div><div class="rt-pics" style="grid-template-columns:repeat(' + r.items.length + ',1fr)">' +
         r.items.map((id, k) => '<button data-guide="' + r.id + '" data-gid="' + id + '"><span class="mi">' + RQART.st(id, 0) + '<em>' + (k + 1) + "</em></span>" + esc(RQ.STRETCH[id].short || RQ.STRETCH[id].name.replace(" 늘리기", "")) + "</button>").join("") +
         '</div><div class="rt-btns"><button class="btn ghost" data-guide="' + r.id + '">동작 보기</button><button class="btn" data-stretchgo="' + r.id + '">▶ 시작하기</button></div></div>';
-    }).join("") + viewStretchOne(t);
+}
+function viewStretch() {
+  const t = today();
+  return '<h2 class="one-h" style="margin-top:2px">요가</h2>' + RQ.YOGA_ROUTINES.map((r) => routineCard(r, t, "YOGA")).join("") +
+    '<h2 class="one-h">스트레칭</h2><div class="sub" style="margin:0 4px 12px">동작이 기억 안 나도 괜찮아요. <b>동작 보기</b>로 순서를 먼저 보고, 시작하면 그림·순서·음성이 하나씩 알려줘요. 시원한 정도까지만, 아프면 멈추세요.</div>' +
+    RQ.ROUTINES.map((r) => routineCard(r, t)).join("") + viewStretchOne(t);
 }
 // Every move on its own, grouped by body part: tap → its card → follow just that one.
 function viewStretchOne(t) {
@@ -1348,7 +1351,8 @@ function strTick() {
   const el = strEl(), pos = RQ.routinePos(STR.steps, el), paused = !!STR.pausedAt;
   if (pos.done) return strFinish(true);
   const stp = STR.steps[pos.i], x = RQ.STRETCH[stp.id];
-  const frame = stp.id === "catcow" && pos.phase === "hold" ? Math.floor(pos.into / 3) % 2 : 0;
+  // catcow follows the breath (3 s each way); moving yoga goes out and back about every 2 s.
+  const frame = pos.phase !== "hold" ? 0 : stp.id === "catcow" ? Math.floor(pos.into / 3) % 2 : x.yoga ? Math.floor(pos.into) % 2 : 0;
   if (STR.shown !== pos.i + "-" + frame) {
     STR.shown = pos.i + "-" + frame;
     $("st-pic").innerHTML = RQART.st(stp.id, frame, { flip: stp.side === "오른쪽" });
@@ -1364,12 +1368,12 @@ function strTick() {
     // New move: name + its 1-2-3 steps read out. Other side: just "반대쪽".
     once("p" + pos.i, () => { say(stp.first ? (pos.i ? "다음, " : "") + x.name + (stp.side ? ", " + stp.side + " 먼저" : "") + ". " + x.how.join(". ") + "." : "반대쪽, " + stp.side + ". 준비."); beep(520, .1); });
     if (pos.phase === "hold") {
-      once("h" + pos.i, () => { say(stp.sec + "초, 유지."); beep(880, .15); buzz(60); });
+      once("h" + pos.i, () => { say(stp.sec + (x.yoga ? "초, 천천히 반복." : "초, 유지.")); beep(880, .15); buzz(60); });
       if (sec <= 3) once("c" + pos.i + "-" + sec, () => beep(620, .08));
     }
   }
   $("st-num").innerHTML = sec + "<small>초</small>";
-  $("st-cue").textContent = paused ? "잠깐 멈춤" : pos.phase === "prep" ? (stp.first ? "순서대로 자세 잡기" : "반대쪽으로 바꾸기") : stp.id === "catcow" ? (frame ? "내쉬며 등 둥글게" : "들이쉬며 등 내리기") : "그대로 유지";
+  $("st-cue").textContent = paused ? "잠깐 멈춤" : pos.phase === "prep" ? (stp.first ? "순서대로 자세 잡기" : "반대쪽으로 바꾸기") : stp.id === "catcow" ? (frame ? "내쉬며 등 둥글게" : "들이쉬며 등 내리기") : x.yoga ? (frame ? (stp.id === "hiprock" ? "엉덩이 뒤로" : "엉덩이 옆으로") : "네발로 돌아오기") : "그대로 유지";
   $("st-pause").textContent = paused ? "▶ 계속" : "일시정지";
 }
 function strPause() {
