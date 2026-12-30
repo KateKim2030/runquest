@@ -173,6 +173,12 @@ nav button.on .ic { opacity: 1; }
 .rs-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .rs-art { width: clamp(150px, 24vh, 210px); aspect-ratio: 1; margin-bottom: 14px; }
 .rs-art svg { width: 100%; height: 100%; animation: bob var(--bob, 1s) ease-in-out infinite; }
+.rs-art:has(> svg.gimg) { border-radius: 50%; overflow: hidden; }
+.rs-art svg.gimg { animation: none; }
+.tm-head { display: flex; gap: 12px; align-items: flex-start; }
+.tm-head > div { flex: 1; min-width: 0; }
+.tm-pic { flex: 0 0 92px; height: 92px; border-radius: 20px; overflow: hidden; margin-top: 2px; }
+.tm-pic svg { width: 100%; height: 100%; display: block; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 .rs-kind { font-family: var(--title); font-size: clamp(56px, 18vw, 92px); line-height: 1; }
 .rs-count { font-size: 20px; margin-top: 10px; min-height: 26px; }
@@ -886,7 +892,7 @@ function viewTreadmill() {
   h += RQ.TREADMILL.map((c) => {
     const p = RQ.planOf("tm:" + c.id), topInc = Math.max(...c.segs.map((x) => x[3])), topSp = Math.max(...c.segs.map((x) => RQ.tmSpeed(S, x[2])));
     return '<div class="card">' + (done.has(p.key) ? '<span class="rt-done">오늘 ✓</span>' : "") + '<div class="eyebrow">TREADMILL · ' + c.level + " · 약 " + mins(RQ.totalSec(p)) + "</div>" +
-      '<h2 style="font-size:25px">' + esc(c.name) + '</h2><div class="sub">' + esc(c.desc) + "</div>" +
+      '<div class="tm-head"><div><h2 style="font-size:25px">' + esc(c.name) + '</h2><div class="sub">' + esc(c.desc) + '</div></div><span class="tm-pic">' + RQART.tm(c.id) + "</span></div>" +
       '<div class="chips"><span class="chip">최고 속도 <b>' + RQ.fmtKmh(topSp) + '</b></span><span class="chip">최고 경사 <b>' + topInc + '</b></span><span class="chip">보상 <b>+' + p.xp + " XP</b></span></div>" +
       strip(p.segs) + '<p class="desc">' + esc(tmDescribe(p.segs)) + "</p>" +
       '<div class="rt-btns"><button class="btn ghost" data-tmlog="' + p.key + '">✎ 기록하기</button><button class="btn" data-tmsheet="' + c.id + '">시각표 보기</button></div></div>';
@@ -1504,10 +1510,12 @@ function tick() {
 
   const run = $("run");
   run.className = "ov show k-" + k + (R.pausedAt ? " paused" : "");
-  const artKey = R.pausedAt ? "tired" : { run: "run", walk: "walk", fast: "fast", warm: "stretch", cool: "walk" }[k];
+  // Treadmill courses show the painted picture: the course's own one, or brisk walking for warm-up, cool-down and recovery walks.
+  const tmId = tmPlan && R.key.slice(3), tmArt = tmPlan && (k === "warm" || k === "cool" || (k === "walk" && /interval|hiit/.test(tmId)) ? "brisk" : tmId);
+  const artKey = R.pausedAt ? "tired" : tmPlan ? "tm:" + tmArt : { run: "run", walk: "walk", fast: "fast", warm: "stretch", cool: "walk" }[k];
   if ($("r-art").dataset.k !== artKey) {
     $("r-art").dataset.k = artKey;
-    $("r-art").innerHTML = RQART.svg(artKey, { disc: k === "run" && !R.pausedAt ? "#E3E7F7" : "#F9FAFC" });
+    $("r-art").innerHTML = artKey.startsWith("tm:") ? RQART.tm(tmArt) : RQART.svg(artKey, { disc: k === "run" && !R.pausedAt ? "#E3E7F7" : "#F9FAFC" });
     $("r-art").style.setProperty("--bob", artKey === "run" ? ".42s" : artKey === "tired" ? "2.4s" : ".9s");
   }
   const kind = R.pausedAt ? "잠깐 멈춤" : tmPlan ? RQ.tmName(segs[pos.i]) : RQ.NAMES[k];

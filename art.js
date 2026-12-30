@@ -284,6 +284,8 @@
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="gimg">' +
       (opts && opts.flip ? '<g transform="translate(200 0) scale(-1 1)">' + img + "</g>" : img) + "</svg>";
   }
+  // Treadmill course pictures: img/tm/<course id>-1.webp
+  const tm = (id) => pic("tm", id, 1);
   function st(id, frame, opts) {
     if (ST_IMG[id]) return pic("yoga", id, ST_IMG[id] === 1 ? 1 : frame ? 1 : 0, opts);
     const fr = ST[id] || ST.calf;
@@ -307,6 +309,6 @@
     const g = opts.flip ? '<g transform="translate(200 0) scale(-1 1)">' + body + "</g>" : body;
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + disc + g + "</svg>";
   }
-  const API = { svg, ex, st, gym, SCENES: Object.keys(SCENES), EXERCISES: Object.keys(EX), STRETCHES: Object.keys(ST), GYM: Object.keys(GX) };
+  const API = { svg, ex, st, gym, tm, SCENES: Object.keys(SCENES), EXERCISES: Object.keys(EX), STRETCHES: Object.keys(ST), GYM: Object.keys(GX) };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.RQART = API;
 })(this);
