@@ -1352,28 +1352,28 @@ function strTick() {
   if (pos.done) return strFinish(true);
   const stp = STR.steps[pos.i], x = RQ.STRETCH[stp.id];
   // catcow follows the breath (3 s each way); moving yoga goes out and back about every 2 s.
-  const frame = pos.phase !== "hold" ? 0 : stp.id === "catcow" ? Math.floor(pos.into / 3) % 2 : x.yoga ? Math.floor(pos.into) % 2 : 0;
+  const frame = pos.phase !== "hold" ? 0 : stp.id === "catcow" ? Math.floor(pos.into / 3) % 2 : x.yoga ? Math.floor(pos.into) % 2 : x.fold ? 1 : 0;
   if (STR.shown !== pos.i + "-" + frame) {
     STR.shown = pos.i + "-" + frame;
     $("st-pic").innerHTML = RQART.st(stp.id, frame, { flip: stp.side === "오른쪽" });
-    $("st-name").textContent = x.name + (stp.side ? " · " + stp.side : "");
+    $("st-name").textContent = x.name + (stp.side ? " · " + stp.side : "") + (stp.rep ? " · " + stp.rep + "/" + stp.reps : "");
     $("st-how").innerHTML = howList(x);
     $("st-dots").innerHTML = STR.steps.map((_, j) => '<i class="' + (j < pos.i ? "on" : j === pos.i ? "cur" : "") + '"></i>').join("");
     const nx = STR.steps[pos.i + 1];
-    $("st-next").textContent = nx ? "다음: " + RQ.STRETCH[nx.id].name + (nx.side ? " · " + nx.side : "") : "마지막 동작이에요";
+    $("st-next").textContent = nx ? "다음: " + RQ.STRETCH[nx.id].name + (nx.side ? " · " + nx.side : "") + (nx.rep ? " · " + nx.rep + "/" + nx.reps : "") : "마지막 동작이에요";
   }
   const once = (k, fn) => { if (!STR.said[k]) { STR.said[k] = 1; fn(); } };
   const sec = Math.ceil(pos.left);
   if (!paused) {
     // New move: name + its 1-2-3 steps read out. Other side: just "반대쪽".
-    once("p" + pos.i, () => { say(stp.first ? (pos.i ? "다음, " : "") + x.name + (stp.side ? ", " + stp.side + " 먼저" : "") + ". " + x.how.join(". ") + "." : "반대쪽, " + stp.side + ". 준비."); beep(520, .1); });
+    once("p" + pos.i, () => { say(stp.first ? (pos.i ? "다음, " : "") + x.name + (stp.side ? ", " + stp.side + " 먼저" : "") + ". " + x.how.join(". ") + "." : stp.rep ? "한 번 더. " + stp.rep + "번째." : "반대쪽, " + stp.side + ". 준비."); beep(520, .1); });
     if (pos.phase === "hold") {
       once("h" + pos.i, () => { say(stp.sec + (x.yoga ? "초, 천천히 반복." : "초, 유지.")); beep(880, .15); buzz(60); });
       if (sec <= 3) once("c" + pos.i + "-" + sec, () => beep(620, .08));
     }
   }
   $("st-num").innerHTML = sec + "<small>초</small>";
-  $("st-cue").textContent = paused ? "잠깐 멈춤" : pos.phase === "prep" ? (stp.first ? "순서대로 자세 잡기" : "반대쪽으로 바꾸기") : stp.id === "catcow" ? (frame ? "내쉬며 등 둥글게" : "들이쉬며 등 내리기") : x.yoga ? (frame ? (stp.id === "hiprock" ? "엉덩이 뒤로" : "엉덩이 옆으로") : "네발로 돌아오기") : "그대로 유지";
+  $("st-cue").textContent = paused ? "잠깐 멈춤" : pos.phase === "prep" ? (stp.first ? "순서대로 자세 잡기" : stp.rep ? "잠깐 풀고 다시" : "반대쪽으로 바꾸기") : stp.id === "catcow" ? (frame ? "내쉬며 등 둥글게" : "들이쉬며 등 내리기") : x.yoga ? (frame ? (stp.id === "hiprock" ? "엉덩이 뒤로" : "엉덩이 옆으로") : "네발로 돌아오기") : "그대로 유지";
   $("st-pause").textContent = paused ? "▶ 계속" : "일시정지";
 }
 function strPause() {

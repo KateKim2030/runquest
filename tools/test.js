@@ -138,7 +138,7 @@ rp = RQ.routinePos(rs, 12 + 12);
 ok(rp.i === 0 && rp.phase === "hold" && rp.left === 8, "then the hold");
 ok(RQ.routinePos(rs, 33).i === 1 && RQ.routinePos(rs, 33).phase === "prep" && RQ.routinePos(rs, 228).done, "moves on to the other side, ends at total");
 const SS = RQ.fresh();
-ok(Object.values(RQ.STRETCH).length === 28 && Object.values(RQ.STRETCH).every((x) => RQ.STRETCH_PARTS.some((p) => p[0] === x.part)), "28 stretches, each in a body-part group");
+ok(Object.values(RQ.STRETCH).length === 30 && Object.values(RQ.STRETCH).every((x) => RQ.STRETCH_PARTS.some((p) => p[0] === x.part)), "30 stretches, each in a body-part group");
 const one = RQ.routineSteps("one:figure4");
 ok(one.length === 2 && one[0].prep === 12 && RQ.routineTotal(one) === 12 + 25 + 5 + 25 && RQ.routineOf("one:cobra").items.join() === "cobra" && !RQ.routineOf("one:nope"), "one move on its own, both sides");
 ok(RQ.addStretch(RQ.fresh(), "one:cobra", 42, true, "2026-11-12").xp === 5, "a single move gives +5xp");
@@ -270,8 +270,8 @@ ok(RQ.addGymSets(RQ.fresh(), "crunch", 15, 10, 99, QKD).sets === 10, "at most 10
   ok(y && RQ.routineOf(y.id) === y && y.items.every((id) => RQ.STRETCH[id]), "yoga routine resolves and every move exists");
   ok(["hiprock", "hipdrop"].every((id) => RQ.STRETCH[id].yoga && ART.STRETCHES.includes(id) && ART.st(id, 0) !== ART.st(id, 1)), "moving yoga moves have start and end pictures");
   const fs = require("fs"), path = require("path");
-  ok(["hiprock", "hipdrop", "catcow", "child"].every((id) => [0, 1].every((f) => fs.existsSync(path.join(__dirname, "..", "img", "yoga", id + "-" + f + ".webp")))), "yoga pictures exist");
-  const st = RQ.routineSteps(y.id); ok(st.length === 5 && st.filter((x) => x.id === "hipdrop").map((x) => x.side).join() === "왼쪽,오른쪽", "hip drop runs both sides");
+  ok(["hiprock", "hipdrop", "catcow", "child", "headknee", "scapula", "neckw"].every((id) => [0, 1].every((f) => fs.existsSync(path.join(__dirname, "..", "img", "yoga", id + "-" + f + ".webp")))), "yoga pictures exist");
+  const st = RQ.routineSteps(y.id); ok(st.length === 7 && st.filter((x) => x.id === "hipdrop").map((x) => x.side).join() === "왼쪽,오른쪽", "hip drop runs both sides");
 }
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

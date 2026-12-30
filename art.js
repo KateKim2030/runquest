@@ -274,8 +274,9 @@
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + disc +
       (opts.flip ? '<g transform="translate(200 0) scale(-1 1)">' + body + "</g>" : body) + "</svg>";
   }
+  ST.headknee = ST.hamstring; ST.neckw = ST.neckback; // drawn fallback; the painted picture is used instead
   // Moves with a painted picture: img/yoga/<id>-0 (start) and -1 (end). A still hold (child) always shows its end pose.
-  const ST_IMG = { hiprock: 2, hipdrop: 2, catcow: 2, child: 1 };
+  const ST_IMG = { hiprock: 2, hipdrop: 2, catcow: 2, child: 1, headknee: 2, scapula: 2, neckw: 2 };
   function pic(dir, id, f, opts) {
     const img = '<image href="img/' + dir + "/" + id + "-" + f + '.webp" width="200" height="200"/>';
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="gimg">' +

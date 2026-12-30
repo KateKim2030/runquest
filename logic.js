@@ -331,7 +331,7 @@
     neckback: { part: "neck", name: "가슴 펴고 목 젖히기", short: "목 젖히기", sec: 20, sides: false, tip: "앉아서 두 손을 쇄골 위에 얹어요 날개뼈를 모아 가슴을 활짝 열어요 턱을 살짝 들며 천천히 위를 봐요", how: ["앉아서 두 손을 쇄골 위에 얹어요", "날개뼈를 모아 가슴을 활짝 열어요", "턱을 살짝 들며 천천히 위를 봐요"], feel: "목 앞쪽이 늘어나면 OK · 어지러우면 멈춰요" },
     shoulderx: { part: "neck", name: "팔 당겨 어깨 늘리기", short: "어깨 뒤", sec: 20, sides: true, tip: "한 팔을 가슴 앞으로 쭉 뻗어요 다른 팔로 팔꿈치 위를 감싸요 몸 쪽으로 살며시 당겨요", how: ["한 팔을 가슴 앞으로 쭉 뻗어요", "다른 팔로 팔꿈치 위를 감싸요", "몸 쪽으로 살며시 당겨요"], feel: "뻗은 팔 어깨 뒤가 늘어나면 OK" },
     triceps: { part: "neck", name: "팔 뒤 늘리기", short: "팔 뒤", sec: 20, sides: true, tip: "한 팔을 들어 팔꿈치를 굽혀요 손을 등 뒤 날개뼈 쪽으로 내려요 다른 손으로 팔꿈치를 살짝 눌러요", how: ["한 팔을 들어 팔꿈치를 굽혀요", "손을 등 뒤 날개뼈 쪽으로 내려요", "다른 손으로 팔꿈치를 살짝 눌러요"], feel: "위팔 뒤쪽이 늘어나면 OK" },
-    scapula: { part: "neck", name: "날개뼈 모으기", short: "날개뼈", sec: 20, sides: false, tip: "팔꿈치를 굽혀 W 모양을 만들어요 팔꿈치를 뒤로 당겨 날개뼈를 모아요 가슴은 펴고 어깨는 내려요", how: ["팔꿈치를 굽혀 W 모양을 만들어요", "팔꿈치를 뒤로 당겨 날개뼈를 모아요", "가슴은 펴고 어깨는 내려요"], feel: "등 가운데에 힘이 들어가면 OK · 굽은 어깨에 좋아요" },
+    scapula: { part: "neck", fold: true, name: "날개뼈 모으기", short: "날개뼈", sec: 20, sides: false, tip: "팔꿈치를 굽혀 W 모양을 만들어요 팔꿈치를 뒤로 당겨 날개뼈를 모아요 가슴은 펴고 어깨는 내려요", how: ["팔꿈치를 굽혀 W 모양을 만들어요", "팔꿈치를 뒤로 당겨 날개뼈를 모아요", "가슴은 펴고 어깨는 내려요"], feel: "등 가운데에 힘이 들어가면 OK · 굽은 어깨에 좋아요" },
     upperback: { part: "neck", name: "등 위쪽 둥글게", short: "등 위쪽", sec: 20, sides: false, tip: "두 손을 깍지 껴 앞으로 쭉 뻗어요 등을 둥글게 말아 손과 멀어져요 고개를 숙여 배꼽을 봐요", how: ["두 손을 깍지 껴 앞으로 쭉 뻗어요", "등을 둥글게 말아 손과 멀어져요", "고개를 숙여 배꼽을 봐요"], feel: "날개뼈 사이가 늘어나면 OK" },
     sidebend: { part: "back", name: "옆구리 늘리기", short: "옆구리", sec: 20, sides: true, tip: "다리를 어깨너비로 벌리고 서요 한 팔을 머리 위로 쭉 올려요 올린 팔 반대쪽으로 상체를 기울여요", how: ["다리를 어깨너비로 벌리고 서요", "한 팔을 머리 위로 쭉 올려요", "올린 팔 반대쪽으로 상체를 기울여요"], feel: "올린 팔 쪽 옆구리가 늘어나면 OK" },
     cobra: { part: "back", name: "엎드려 상체 들기", short: "상체 들기", sec: 30, sides: false, tip: "엎드려 손을 어깨 옆 바닥에 짚어요 골반은 바닥에 붙인 채 팔을 펴요 배와 허리를 늘이며 숨을 편하게", how: ["엎드려 손을 어깨 옆 바닥에 짚어요", "골반은 바닥에 붙인 채 팔을 펴요", "배와 허리를 늘이며 숨을 편하게"], feel: "허리가 편해지면 OK · 아프면 팔꿈치 자세로" },
@@ -342,10 +342,15 @@
     // Moving yoga: slow repeats instead of a still hold (the voice says "천천히 반복").
     hiprock: { part: "legs", yoga: true, name: "골반 앞뒤 흔들기", short: "앞뒤 흔들기", sec: 40, sides: false, tip: "네발 자세에서 무릎을 넓게 벌려요 엉덩이를 뒤꿈치 쪽으로 천천히 보내요 다시 네발로 돌아와요, 2초에 한 번씩", how: ["네발 자세, 무릎은 골반보다 넓게", "엉덩이를 뒤꿈치 쪽으로 보내요", "네발로 돌아와 천천히 반복"], feel: "엉덩이 안쪽과 허벅지 안쪽이 시원해요" },
     hipdrop: { part: "legs", yoga: true, name: "골반 옆으로 내리기", short: "옆으로 내리기", sec: 30, sides: true, tip: "네발 자세에서 엉덩이를 한쪽 바닥으로 천천히 내려요 손은 바닥에 그대로 두고 다시 네발로 올라와 반복해요", how: ["네발 자세, 손은 어깨 아래", "엉덩이를 한쪽 옆 바닥으로 내려요", "네발로 올라와 천천히 반복"], feel: "옆구리와 엉덩이 옆쪽이 늘어나요" },
+    // Seated yoga hold (head-to-knee): start sitting tall, fold during the hold — fold: true shows the folded picture while holding.
+    headknee: { part: "legs", fold: true, name: "한 다리 앞으로 숙이기", short: "한 다리 숙이기", sec: 30, sides: true, tip: "앉아서 한 다리를 펴고 다른 발바닥은 허벅지 안쪽에 붙여요 마시며 등을 펴고 내쉬며 가슴을 앞으로 기울여요 발가락은 천장, 고개는 떨구지 않아요", how: ["한 다리 펴고 발바닥은 허벅지 안쪽", "마시며 등을 길게 펴요", "내쉬며 가슴을 다리 쪽으로"], feel: "허벅지 뒤가 늘어나요 · 당기면 무릎 살짝 굽혀요" },
+    // W arms + chin lift: a short hold done 3 times (reps), resting a few seconds between.
+    neckw: { part: "neck", fold: true, reps: 3, name: "날개뼈 모으고 목 젖히기", short: "W 목 젖히기", sec: 10, sides: false, tip: "허리를 세워 앉아요 어깨를 올렸다 뒤로 내리며 팔꿈치 90도로 옆으로 벌려요 턱을 위로 들듯 목을 젖혀 10초", how: ["허리 세우고 팔을 W로 벌려요", "어깨를 뒤로 내려 날개뼈를 모아요", "턱을 위로 들듯 목을 젖혀요"], feel: "목·등 뒤가 뻐근하면 OK · 팔이 저리면 덜 젖혀요" },
   };
   // 요가 칸의 루틴 (스트레칭과 같은 따라 하기 화면을 써요)
   const YOGA_ROUTINES = [
-    { id: "pelvis", name: "골반 균형 요가", desc: "네발 자세로 골반을 앞뒤·옆으로 풀어요 · 매트 위에서, 아침·밤 언제든", items: ["catcow", "hiprock", "hipdrop", "child"] },
+    { id: "pelvis", name: "골반 균형 요가", desc: "네발 자세로 골반을 앞뒤·옆으로 풀어요 · 매트 위에서, 아침·밤 언제든", items: ["catcow", "hiprock", "hipdrop", "headknee", "child"] },
+    { id: "neckopen", name: "목·등 펴기 요가", desc: "구부정하게 오래 앉아 있었을 때 · 의자에서 바로", items: ["scapula", "neckw"] },
   ];
   const ROUTINES = [
     { id: "afterrun", name: "운동 후 스트레칭", desc: "헬스·달리기 뒤 다리를 풀어 줘요", items: ["calf", "hamstring", "quad", "glute"] },
@@ -366,10 +371,17 @@
   // One step per side: { id, side: "" | "왼쪽" | "오른쪽", sec, prep, at, first } where `at` is when its get-ready count starts.
   function routineSteps(rid) {
     const out = []; let t = 0;
-    routineOf(rid).items.forEach((id) => (STRETCH[id].sides ? ["왼쪽", "오른쪽"] : [""]).forEach((side) => {
-      const first = side !== "오른쪽", prep = first ? PREP_NEW : PREP;
-      out.push({ id, side, sec: STRETCH[id].sec, prep, at: t, first }); t += prep + STRETCH[id].sec;
-    }));
+    routineOf(rid).items.forEach((id) => {
+      const x = STRETCH[id];
+      if (x.reps) { // same hold again: a short rest in between
+        for (let k = 1; k <= x.reps; k++) { const prep = k === 1 ? PREP_NEW : PREP; out.push({ id, side: "", rep: k, reps: x.reps, sec: x.sec, prep, at: t, first: k === 1 }); t += prep + x.sec; }
+        return;
+      }
+      (x.sides ? ["왼쪽", "오른쪽"] : [""]).forEach((side) => {
+        const first = side !== "오른쪽", prep = first ? PREP_NEW : PREP;
+        out.push({ id, side, sec: x.sec, prep, at: t, first }); t += prep + x.sec;
+      });
+    });
     return out;
   }
   const routineTotal = (steps) => { const l = steps[steps.length - 1]; return l.at + l.prep + l.sec; };
