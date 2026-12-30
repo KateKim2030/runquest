@@ -13,7 +13,7 @@ ok(RQ.LADDER.length === 8 && RQ.LADDER.every((x) => x.segs[0][0] === "warm" && x
 ok(RQ.LADDER.every((x) => RQ.totalSec(x) <= 30 * 60) && RQ.longestRun(RQ.LADDER[7].segs) === 1200, "no step over 30 min, last is 20 min nonstop");
 let S = RQ.start(RQ.fresh());
 const D1 = "2026-11-11", D2 = "2026-11-12", D3 = "2026-11-13";
-ok(S.runTop === 0 && S.runNext === 0 && S.mode === "strength" && S.smode === "gym", "new user: step 1, strength home, gym first");
+ok(S.runTop === 0 && S.runNext === 0 && S.mode === "stretch" && S.smode === "gym", "new user: step 1, yoga tab first, gym first in 헬스");
 let r = RQ.finishPlan(S, "run:0", 7 * 60 + 30, false, D1);
 ok(!r.newTop && S.runTop === 0 && r.xp === 35, "stopped run: no new step, xp 7*5");
 ok(RQ.minutesOn(S, D1) === 7, "stopped minutes count toward today");
@@ -113,11 +113,11 @@ let threw = 0; ["nope", "{}", '{"v":1}', '{"app":"runquest","state":{"v":2,"log"
 ok(threw === 4, "bad backup files are rejected");
 
 // beginner-first exercise list and quest
-ok(RQ.SNACKS[0].id === "chair" && RQ.SNACKS.slice(-2).every((x) => x.level === "hard"), "easy moves first, 도전 moves last");
+ok(RQ.SNACKS.filter((x) => !x.retired)[0].id === "squat" && RQ.SNACKS.slice(-2).every((x) => x.level === "hard"), "easy moves first, 도전 moves last");
 const HQ = RQ.fresh();
 const seen = new Set();
 for (let i = 0; i < 60; i++) RQ.strengthQuest(HQ, RQ.addDays("2026-11-12", i)).forEach((q) => seen.add(q.id));
-ok(!seen.has("lunge") && !seen.has("plank") && seen.has("chair") && seen.has("kneeplank") && seen.has("row"), "beginner quest never asks for lunge or plank");
+ok(!seen.has("lunge") && !seen.has("plank") && seen.has("squat") && seen.has("kneeplank") && seen.has("birddog") && !["chair", "row", "calf", "knee", "wallsit"].some((id) => seen.has(id)), "beginner quest never asks for lunge, plank or removed moves");
 for (let i = 0; i < 30; i++) RQ.addSnack(HQ, "squat", 10, 20, "2026-11-01"); // 300 squats = 3 badges
 const seen2 = new Set();
 for (let i = 0; i < 60; i++) RQ.strengthQuest(HQ, RQ.addDays("2026-11-12", i)).forEach((q) => seen2.add(q.id));

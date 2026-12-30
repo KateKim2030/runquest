@@ -746,7 +746,7 @@ function viewToday() {
   const t = today(), min = RQ.minutesOn(S, t), wk = RQ.week(S, t), streak = RQ.streakWeeks(S, t);
   const names = ["월", "화", "수", "목", "금", "토", "일"], mode = homeMode();
   let h = '<div class="modes" role="group" aria-label="운동 종류">' +
-    [["strength", "헬스", PIC.db], ["home", "홈트", PIC.home], ["cardio", "걷기·러닝", PIC.run], ["stretch", "요가·스트레칭", PIC.str]].map((m) =>
+    [["stretch", "요가·스트레칭", PIC.str], ["strength", "헬스", PIC.db], ["cardio", "걷기·러닝", PIC.run], ["home", "홈트", PIC.home]].map((m) =>
       '<button class="mode" data-mode="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '"><span class="mi">' + m[2] + "</span><b>" + m[1] + "</b></button>").join("") + "</div>";
   const sq = RQ.strengthToday(S, t), got = sq.clear ? sq.of : sq.got, both = min >= RQ.GOAL_MIN && sq.clear;
   h += '<div class="card"><div class="ringrow"><div class="ring">' + ringSvg(min, got, sq.of) + '<div class="num"><small>오늘 운동</small><b>' + min + '</b><span>분</span></div></div><div>' +
@@ -846,7 +846,7 @@ const md = (day) => +day.split("-")[1] + "/" + +day.split("-")[2];
 // Home tabs. State keys stay as before for old backups: 헬스 = mode "strength" + smode "gym", 홈트 = smode "body".
 function homeMode() {
   if (S.mode === "home" || (S.mode === "strength" && S.smode === "body")) return "home";
-  return ["cardio", "strength", "stretch"].includes(S.mode) ? S.mode : "strength";
+  return ["cardio", "strength", "stretch"].includes(S.mode) ? S.mode : "stretch";
 }
 function setHomeMode(m) {
   if (m === "home") { S.mode = "home"; S.smode = "body"; }
@@ -1133,7 +1133,7 @@ function viewLog() {
     '<div class="medals">' + RQ.VOL_STEPS.map((v) => '<span class="medal' + (vol >= v ? " on" : "") + '">' + (vol >= v ? "★" : v / 1000 + "t") + "</span>").join("") + "</div>" +
     '<div class="bbar"><i style="width:' + (vNext ? Math.round(((vol - vPrev) / (vNext - vPrev)) * 100) : 100) + '%"></i></div>' +
     (bests.length ? '<div class="bests">' + bests.map(([x, b]) => "<span>🏆 " + esc(x.name) + "</span><b>" + fmtKg(b, x.id) + "</b>").join("") + "</div>" : "") + "</div>" +
-    RQ.SNACKS.map((x) => {
+    RQ.SNACKS.filter((x) => !x.retired || RQ.snackTotal(S, x.id) > 0).map((x) => {
     const b = RQ.badgesFor(S, x.id), steps = RQ.BADGE_STEPS[x.kind], unit = x.kind === "time" ? "" : "개";
     const fmt = (v) => (x.kind === "time" ? (v >= 60 ? v / 60 + "분" : v + "초") : v.toLocaleString("ko-KR") + unit);
     const prevStep = b.earned.length ? b.earned[b.earned.length - 1] : 0;
@@ -1180,7 +1180,7 @@ function viewSnack() {
   let h = '<div class="sub" style="margin:0 4px 12px">생각날 때 한 세트씩. 시작하면 박자에 맞춰 개수를 세어 줘요.' +
     (n ? ' 오늘 <b style="color:var(--ink)">' + n + "세트</b> 했어요!" : "") + "</div>";
   h = questCard() + h;
-  h += '<div class="snack-grid">' + RQ.SNACKS.map((x) => {
+  h += '<div class="snack-grid">' + RQ.SNACKS.filter((x) => !x.retired).map((x) => {
     const c = RQ.snacksOn(S, t, x.id);
     return '<button class="sn" data-snack="' + x.id + '"><div class="pic">' + RQART.ex(x.id, 1) + "</div>" + (c ? '<span class="cnt">✓ ' + c + "</span>" : "") + (x.level === "hard" ? '<span class="tag">도전</span>' : "") +
       "<b>" + esc(x.name) + "</b><small>" + (x.kind === "time" ? RQ.snackN(S, x.id) + "초" : RQ.snackN(S, x.id) + "개") + "</small></button>";

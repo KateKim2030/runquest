@@ -206,7 +206,7 @@
   // ---------- state ----------
   function fresh() {
     return { v: 1, started: false, cleared: 0, lastClearDay: null, repeatIdx: null, xp: 0,
-      log: [], voice: true, safetyOk: false, runTop: 0, runNext: 0, mode: "strength", smode: "gym" };
+      log: [], voice: true, safetyOk: false, runTop: 0, runNext: 0, mode: "stretch", smode: "gym" };
   }
   function start(state) {
     return { ...fresh(), started: true, safetyOk: true, voice: state.voice };
@@ -218,19 +218,20 @@
   // ---------- 틈새 운동 (snack workouts) ----------
   // kind "reps": the app counts one rep every `tempo` seconds; "time": a countdown.
   // say: [first half of a rep, second half] — the first half shows art frame B, the second frame A.
+  // retired: taken out of 홈트 (2026-12-30) but kept so old records and badges still show their names.
   const SNACKS = [
-    { id: "chair", name: "의자에서 일어나기", short: "의자 일어나기", kind: "reps", n: 10, step: 5, tempo: 3, say: ["일어나요", "앉아요"], tip: "의자 끝에 앉아 손을 쓰지 않고 일어났다가 천천히 앉아요. 스쿼트가 어려울 때 좋아요." },
+    { id: "chair", retired: true, name: "의자에서 일어나기", short: "의자 일어나기", kind: "reps", n: 10, step: 5, tempo: 3, say: ["일어나요", "앉아요"], tip: "의자 끝에 앉아 손을 쓰지 않고 일어났다가 천천히 앉아요. 스쿼트가 어려울 때 좋아요." },
     { id: "squat", name: "스쿼트", kind: "reps", n: 10, step: 5, tempo: 2, say: ["앉아요", "일어나요"], tip: "엉덩이를 뒤로 빼며 의자에 앉듯이. 무릎은 발끝 방향으로." },
     { id: "wallpush", name: "벽 푸시업", kind: "reps", n: 10, step: 5, tempo: 2, say: ["가까이", "밀어요"], tip: "벽에서 한 걸음 반 떨어져 손을 어깨 높이에. 몸은 일자로." },
-    { id: "row", name: "등 조이기", kind: "reps", n: 12, step: 2, tempo: 2.5, say: ["당겨요", "뻗어요"], tip: "팔을 앞으로 뻗었다가 팔꿈치를 뒤로 당겨 날개뼈를 모아요. 어깨는 내리고 가슴을 펴요." },
-    { id: "calf", name: "까치발 들기", short: "까치발", kind: "reps", n: 20, step: 5, tempo: 1.5, say: ["올려요", "내려요"], tip: "발뒤꿈치를 천천히 올렸다 내려요. 벽을 살짝 짚어도 좋아요." },
+    { id: "row", retired: true, name: "등 조이기", kind: "reps", n: 12, step: 2, tempo: 2.5, say: ["당겨요", "뻗어요"], tip: "팔을 앞으로 뻗었다가 팔꿈치를 뒤로 당겨 날개뼈를 모아요. 어깨는 내리고 가슴을 펴요." },
+    { id: "calf", retired: true, name: "까치발 들기", short: "까치발", kind: "reps", n: 20, step: 5, tempo: 1.5, say: ["올려요", "내려요"], tip: "발뒤꿈치를 천천히 올렸다 내려요. 벽을 살짝 짚어도 좋아요." },
     { id: "kickback", name: "뒤로 다리 들기", kind: "reps", n: 12, step: 2, tempo: 2.5, say: ["들어요", "내려요"], tip: "의자를 잡고 서서 한 다리를 뒤로 들어요. 허리는 꺾지 않고, 좌우를 번갈아." },
     { id: "bridge", name: "글루트 브릿지", kind: "reps", n: 15, step: 5, tempo: 2.5, say: ["들어요", "내려요"], tip: "누워서 무릎을 세우고, 엉덩이를 들어 어깨부터 무릎까지 일자로." },
     { id: "birddog", name: "버드독", kind: "reps", n: 10, step: 2, tempo: 3, say: ["뻗어요", "돌아와요"], tip: "네발 자세에서 반대쪽 팔과 다리를 뻗고 잠깐 멈춰요. 좌우 번갈아." },
     { id: "deadbug", name: "데드버그", kind: "reps", n: 10, step: 2, tempo: 3.5, say: ["뻗어요", "돌아와요"], tip: "누워서 팔과 무릎을 들고, 반대쪽 팔과 다리를 천천히 뻗어요. 허리는 바닥에 붙여요." },
-    { id: "knee", name: "제자리 무릎 들기", kind: "time", n: 30, step: 10, tempo: 1.2, tip: "조용히 걷듯 무릎을 번갈아 높이 들어요. 뛰지 않아요." },
+    { id: "knee", retired: true, name: "제자리 무릎 들기", kind: "time", n: 30, step: 10, tempo: 1.2, tip: "조용히 걷듯 무릎을 번갈아 높이 들어요. 뛰지 않아요." },
     { id: "kneeplank", name: "무릎 플랭크", kind: "time", n: 20, step: 10, tempo: 0, tip: "무릎을 바닥에 대고 팔꿈치로 버텨요. 머리부터 무릎까지 일자로, 숨은 참지 않아요." },
-    { id: "wallsit", name: "벽에 기대 앉기", kind: "time", n: 30, step: 10, tempo: 0, tip: "등을 벽에 붙이고 무릎이 90도가 되게 앉아요." },
+    { id: "wallsit", retired: true, name: "벽에 기대 앉기", kind: "time", n: 30, step: 10, tempo: 0, tip: "등을 벽에 붙이고 무릎이 90도가 되게 앉아요." },
     { id: "lunge", level: "hard", name: "번갈아 런지", kind: "reps", n: 12, step: 2, tempo: 2.5, say: ["내딛어요", "돌아와요"], tip: "한 발 앞으로 내딛고 뒷무릎을 바닥 가까이. 다리를 바꿔 가며." },
     { id: "plank", level: "hard", name: "플랭크", kind: "time", n: 30, step: 10, tempo: 0, tip: "팔꿈치는 어깨 아래, 머리부터 발끝까지 일자로. 숨은 참지 않아요." },
   ];
@@ -251,7 +252,7 @@
   // done = how many reps (or seconds) were actually finished; a set counts once it is at least half done
   // ---------- 오늘의 근력 퀘스트: one leg move + one upper/back move + one core move, rotating by date ----------
   const QUEST_XP = 50, BADGE_XP = 30;
-  const Q_LEGS = ["chair", "squat", "calf", "kickback", "wallsit"], Q_UPPER = ["wallpush", "row", "birddog"], Q_CORE = ["kneeplank", "bridge", "knee", "deadbug"];
+  const Q_LEGS = ["squat", "kickback"], Q_UPPER = ["wallpush", "birddog"], Q_CORE = ["kneeplank", "bridge", "deadbug"];
   const HARD_AFTER = 3; // badges needed before 런지 / 플랭크 show up in the daily quest
   const hardUnlocked = (state) => allBadges(state) >= HARD_AFTER;
   const dayNum = (k) => Math.round(parseDay(k).getTime() / 864e5);
