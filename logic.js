@@ -347,11 +347,13 @@
     headknee: { part: "legs", fold: true, name: "한 다리 앞으로 숙이기", short: "한 다리 숙이기", sec: 30, sides: true, tip: "앉아서 한 다리를 펴고 다른 발바닥은 허벅지 안쪽에 붙여요 마시며 등을 펴고 내쉬며 가슴을 앞으로 기울여요 발가락은 천장, 고개는 떨구지 않아요", how: ["한 다리 펴고 발바닥은 허벅지 안쪽", "마시며 등을 길게 펴요", "내쉬며 가슴을 다리 쪽으로"], feel: "허벅지 뒤가 늘어나요 · 당기면 무릎 살짝 굽혀요" },
     // W arms + chin lift: a short hold done 3 times (reps), resting a few seconds between.
     neckw: { part: "neck", fold: true, reps: 3, name: "날개뼈 모으고 목 젖히기", short: "W 목 젖히기", sec: 10, sides: false, tip: "허리를 세워 앉아요 어깨를 올렸다 뒤로 내리며 팔꿈치 90도로 옆으로 벌려요 턱을 위로 들듯 목을 젖혀 10초", how: ["허리 세우고 팔을 W로 벌려요", "어깨를 뒤로 내려 날개뼈를 모아요", "턱을 위로 들듯 목을 젖혀요"], feel: "목·등 뒤가 뻐근하면 OK · 팔이 저리면 덜 젖혀요" },
+    // Prone head roll over a block; cue: [words for frame 0, words for frame 1], frames change every second.
+    chinroll: { part: "neck", yoga: true, cue: ["이마 내리기", "턱 올려 앞 보기"], name: "엎드려 턱 굴리기", short: "턱 굴리기", sec: 60, sides: false, tip: "매트에 엎드려 얼굴 아래 요가 블록(없으면 두툼한 책·접은 수건)을 둬요 이마를 대고 숙였다가 머리를 앞으로 굴려 턱을 올리고 앞을 봐요 천천히 30번", how: ["엎드려 블록에 이마를 대요", "머리를 굴려 턱을 블록에 올려요", "다시 이마로, 천천히 반복해요"], feel: "목 앞뒤가 시원하면 OK · 어지러우면 멈춰요" },
   };
   // 요가 칸의 루틴 (스트레칭과 같은 따라 하기 화면을 써요)
   const YOGA_ROUTINES = [
     { id: "pelvis", name: "골반 균형 요가", desc: "네발 자세로 골반을 앞뒤·옆으로 풀어요 · 매트 위에서, 아침·밤 언제든", items: ["catcow", "hiprock", "hipdrop", "headknee", "child"] },
-    { id: "neckopen", name: "목·등 펴기 요가", desc: "구부정하게 오래 앉아 있었을 때 · 의자에서 바로", items: ["scapula", "neckw"] },
+    { id: "neckopen", name: "목·등 펴기 요가", desc: "구부정하게 오래 앉아 있었을 때 · 의자에서 시작해 매트에 엎드려 마무리", items: ["scapula", "neckw", "chinroll"] },
   ];
   const ROUTINES = [
     { id: "afterrun", name: "운동 후 스트레칭", desc: "헬스·달리기 뒤 다리를 풀어 줘요", items: ["calf", "hamstring", "quad", "glute"] },
