@@ -302,8 +302,11 @@
     return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + disc + body + "</svg>";
   }
   // opts.disc: draw a filled circle behind (for dark backgrounds). opts.flip: face left.
+  // Walk/run scenes with a painted picture: img/run/<name>-1.webp
+  const RUN_IMG = new Set(["run", "walk", "fast", "stretch", "tired", "cheer"]);
   function svg(name, opts) {
     opts = opts || {};
+    if (RUN_IMG.has(name) && !opts.drawn) return pic("run", name, 1);
     const body = (SCENES[name] || SCENES.walk)();
     const disc = opts.disc ? '<circle cx="100" cy="100" r="96" fill="' + opts.disc + '"/>' : "";
     const g = opts.flip ? '<g transform="translate(200 0) scale(-1 1)">' + body + "</g>" : body;
